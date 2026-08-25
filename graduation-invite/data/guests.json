@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "id": "guest_khach_moi_mau",
+      "name": "Khách mời mẫu",
+      "status": "not-attending"
+    },
+    {
+      "id": "guest_ly_van_minh",
+      "name": "Lý Văn Minh",
+      "status": "pending"
+    }
+  ],
+  "total": 2
+}
