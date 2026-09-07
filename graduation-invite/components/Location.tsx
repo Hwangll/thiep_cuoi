@@ -18,18 +18,18 @@ export default function Location() {
               Hẹn gặp bạn tại ngày vui của chúng mình
             </p>
           </div>
-          <div className="flex flex-col justify-between p-8 sm:p-14">
+          <div className="flex flex-col justify-between bg-[var(--surface-paper)] p-8 sm:p-14">
             <div>
-              <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Địa điểm tổ chức</p>
-              <h2 id="location-heading" className="mt-6 font-[family-name:var(--font-great-vibes)] text-5xl leading-none text-[var(--forest)] sm:text-6xl">
+              <p className="font-[family-name:var(--font-outfit)] text-[0.7rem] font-bold uppercase tracking-[0.22em] text-[var(--forest)]">Địa điểm tổ chức</p>
+              <h2 id="location-heading" className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(3rem,6vw,4rem)] leading-[1.1] text-[var(--forest-deep)]">
                 {weddingConfig.venueName || "Sẽ được cập nhật"}
               </h2>
-              <p className="mt-7 max-w-[42ch] text-sm leading-7 text-[var(--ink-muted)]">
+              <p className="mt-6 max-w-[42ch] font-[family-name:var(--font-outfit)] text-base font-medium leading-7 text-[var(--ink)]">
                 {weddingConfig.venueAddress || "Gia đình sẽ cập nhật địa chỉ chính thức trong thời gian sớm nhất."}
               </p>
             </div>
             {hasMaps ? (
-              <a href={weddingConfig.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="group mt-12 inline-flex min-h-12 w-fit items-center gap-3 bg-[var(--forest)] px-6 font-[family-name:var(--font-outfit)] text-sm font-semibold text-white transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--forest)]">
+              <a href={weddingConfig.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="group mt-12 inline-flex min-h-12 w-fit items-center gap-3 bg-[var(--forest-deep)] px-6 font-[family-name:var(--font-outfit)] text-sm font-bold text-white shadow-[0_8px_20px_rgba(24,44,35,0.18)] transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-[var(--forest)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--forest)]">
                 Xem trên Google Maps
                 <ArrowUpRight aria-hidden="true" size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>

@@ -17,8 +17,9 @@ test("wedding invitation preserves guest personalization and private fallbacks",
   const contentHtml = renderInvitationContent();
 
   assert.match(coverHtml, /Khách Mời/);
-  assert.match(contentHtml, /Đang cập nhật/);
-  assert.match(contentHtml, /Gia đình sẽ cập nhật địa chỉ chính thức/);
+  assert.match(contentHtml, /Bát Tràng/);
+  assert.match(contentHtml, /Bát Tràng, Gia Lâm, Hà Nội/);
+  assert.match(contentHtml, /Xem trên Google Maps/);
   assert.match(contentHtml, /Đếm ngược đến ngày cưới/);
   assert.doesNotMatch(contentHtml, /Tết Dương lịch|năm mới|giao thừa/);
 });

@@ -31,9 +31,9 @@ export const weddingConfig = {
   guestArrivalTime: "",
   ceremonyTime: "",
   partyTime: "",
-  venueName: "",
-  venueAddress: "",
-  googleMapsUrl: "",
+  venueName: "Bát Tràng",
+  venueAddress: "Bát Tràng, Gia Lâm, Hà Nội",
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=B%C3%A1t%20Tr%C3%A0ng%2C%20Gia%20L%C3%A2m%2C%20H%C3%A0%20N%E1%BB%99i",
   musicUrl: "",
   heroImage: null as WeddingImage | null,
   groomFamily: {

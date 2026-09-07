@@ -31,7 +31,8 @@ for (const width of [320, 375, 430]) {
     }));
     expect(geometry).toEqual({ pageFits: true, cellsFit: true });
     await countdown.screenshot({ path: testInfo.outputPath(`countdown-${width}.png`) });
-    await expect(page.getByText("Gia đình sẽ cập nhật địa chỉ chính thức", { exact: false })).toBeVisible();
+    await expect(page.getByText("Bát Tràng, Gia Lâm, Hà Nội", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Xem trên Google Maps" })).toHaveAttribute("href", /google\.com\/maps\/search/);
     expect(errors).toEqual([]);
   });
 }
