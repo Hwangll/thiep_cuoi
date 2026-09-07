@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   getCountdownState,
   getNextVietnamNewYear,
-  getVietnamYear,
+  getWeddingCountdownState,
 } from "@/lib/countdown";
 
 test("next New Year starts at midnight in Vietnam", () => {
@@ -23,14 +23,32 @@ test("the final fraction of a second remains visible until midnight", () => {
   });
 });
 
-test("Vietnam year labels and targets respect both sides of midnight", () => {
-  assert.equal(getVietnamYear("2026-12-31T17:00:00.000Z"), 2027);
-  assert.equal(getVietnamYear("2026-12-31T16:59:59.999Z"), 2026);
-  assert.equal(getVietnamYear("invalid"), null);
+test("the temporary target respects Vietnam midnight", () => {
   assert.equal(
     getNextVietnamNewYear(new Date("2026-12-31T16:59:59.999Z")).toISOString(),
     "2026-12-31T17:00:00.000Z",
   );
+});
+
+test("a temporary target rolls forward without marking the wedding complete", () => {
+  const midnight = Date.parse("2026-12-31T17:00:00Z");
+  assert.deepEqual(getWeddingCountdownState(null, midnight - 1), {
+    status: "active", parts: { days: 0, hours: 0, minutes: 0, seconds: 1 },
+  });
+  assert.deepEqual(getWeddingCountdownState(null, midnight), {
+    status: "active", parts: { days: 365, hours: 0, minutes: 0, seconds: 0 },
+  });
+});
+
+test("a configured wedding date takes priority over the temporary target", () => {
+  const target = "2026-10-10T10:00:00+07:00";
+  const time = Date.parse(target);
+  assert.deepEqual(getWeddingCountdownState(target, time - 1000), {
+    status: "active", parts: { days: 0, hours: 0, minutes: 0, seconds: 1 },
+  });
+  assert.deepEqual(getWeddingCountdownState(target, time), { status: "complete" });
+  assert.deepEqual(getWeddingCountdownState("invalid", time), { status: "waiting" });
+  assert.deepEqual(getWeddingCountdownState(null, Number.NaN), { status: "waiting" });
 });
 
 test("next New Year rolls forward after Vietnam reaches midnight", () => {

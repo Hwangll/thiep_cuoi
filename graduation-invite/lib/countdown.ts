@@ -32,11 +32,15 @@ export function getNextVietnamNewYear(now = new Date()): Date {
   return new Date(vietnamMidnightInUtc);
 }
 
-export function getVietnamYear(dateValue: string): number | null {
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return getVietnamCalendarYear(date);
+export function getWeddingCountdownState(
+  targetDate: string | null,
+  nowInMilliseconds = Date.now(),
+): CountdownState {
+  if (!Number.isFinite(nowInMilliseconds)) return { status: "waiting" };
+  // New Year is only a temporary target, never a different occasion.
+  // Recompute it while waiting for a wedding date so it cannot complete the wedding.
+  const target = targetDate ?? getNextVietnamNewYear(new Date(nowInMilliseconds)).toISOString();
+  return getCountdownState(target, nowInMilliseconds);
 }
 
 export function getCountdownState(

@@ -66,7 +66,7 @@ npx playwright install chromium # Chỉ cần ở lần đầu
 npm run test:e2e
 ```
 
-E2E chạy trên bản build production tại cổng 3100, kiểm tra bộ đếm ở màn hình 320/375/430px và thời điểm giao thừa theo giờ Việt Nam. Khi chưa có ngày cưới, mốc năm mới được tính lúc mở thiệp để trang đã cache không giữ năm cũ. Những test fallback này dùng cấu hình chưa có ngày cưới của dự án.
+E2E chạy trên bản build production tại cổng 3100, kiểm tra bộ đếm ngày cưới ở màn hình 320/375/430px. Khi chưa có ngày cưới, đầu năm tiếp theo theo giờ Việt Nam chỉ là mốc đếm tạm; giao diện luôn là thiệp cưới. Mốc tạm tự chuyển sang năm tiếp theo khi hết hạn, không báo lễ cưới đã diễn ra. Ngày cưới chính thức được ưu tiên khi có cấu hình. Những test fallback này dùng cấu hình chưa có ngày cưới của dự án.
 
 ## Cấu trúc chính
 

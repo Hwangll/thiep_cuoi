@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [320, 375, 430]) {
-  test(`New Year fallback fits a ${width}px mobile screen`, async ({ page }, testInfo) => {
+  test(`Wedding countdown with a temporary target fits a ${width}px mobile screen`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 740 });
@@ -10,8 +10,10 @@ for (const width of [320, 375, 430]) {
     await page.goto("/");
     await page.getByRole("button", { name: "Mở thiệp", exact: true }).click();
 
-    const countdown = page.getByRole("region", { name: "Đếm ngược đến Tết Dương lịch 2029" });
+    const countdown = page.getByRole("region", { name: "Đếm ngược đến ngày cưới" });
     await expect(countdown).toBeVisible();
+    await expect(countdown.getByRole("heading", { name: "Đếm ngược đến ngày cưới" })).toBeVisible();
+    await expect(countdown).not.toContainText(/Tết Dương lịch|năm mới|giao thừa/);
     await countdown.scrollIntoViewIfNeeded();
     const timer = countdown.getByRole("timer");
     await expect(timer).not.toContainText("--");
@@ -34,7 +36,7 @@ for (const width of [320, 375, 430]) {
   });
 }
 
-test("an open invitation celebrates at Vietnam midnight and a fresh visit targets the next year", async ({ page }) => {
+test("a temporary target rolls forward without celebrating or completing the wedding", async ({ page }) => {
   const start = new Date("2026-12-31T16:59:55Z");
   await page.clock.install({ time: start });
   await page.clock.pauseAt(start);
@@ -45,11 +47,13 @@ test("an open invitation celebrates at Vietnam midnight and a fresh visit target
   await page.clock.fastForward(3_200);
   await expect(page.getByRole("timer")).toContainText("01Giây");
   await page.clock.fastForward(1_000);
-  await expect(page.getByRole("region", { name: "Chúc mừng năm mới", exact: true })).toBeVisible();
-  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect(page.getByRole("timer")).toContainText("365Ngày");
+  await expect(page.getByRole("region", { name: "Chúc mừng năm mới", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Lễ cưới đã diễn ra" })).toHaveCount(0);
 
   await page.reload();
   await page.getByRole("button", { name: "Mở thiệp", exact: true }).click();
   await page.clock.runFor(800);
-  await expect(page.getByRole("region", { name: "Đếm ngược đến Tết Dương lịch 2028" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Đếm ngược đến ngày cưới" })).toBeVisible();
+  await expect(page.getByRole("timer")).toContainText("365Ngày");
 });

@@ -26,7 +26,6 @@ export default function InvitePageShell({ guestName }: InvitePageShellProps) {
           <WeddingDetails />
           <Countdown
             targetDate={weddingDate?.toISOString() ?? null}
-            occasion={weddingDate ? "wedding" : "new-year"}
           />
           <WeddingTimeline />
           <Album />

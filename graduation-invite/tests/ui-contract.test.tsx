@@ -19,7 +19,8 @@ test("wedding invitation preserves guest personalization and private fallbacks",
   assert.match(coverHtml, /Khách Mời/);
   assert.match(contentHtml, /Đang cập nhật/);
   assert.match(contentHtml, /Gia đình sẽ cập nhật địa chỉ chính thức/);
-  assert.match(contentHtml, /Đếm ngược đến năm mới/);
+  assert.match(contentHtml, /Đếm ngược đến ngày cưới/);
+  assert.doesNotMatch(contentHtml, /Tết Dương lịch|năm mới|giao thừa/);
 });
 
 test("very long guest names can wrap without being clipped on mobile", () => {
@@ -64,23 +65,10 @@ test("dynamic invite route remains in place and resolves guest names", async () 
   assert.match(source, /getGuestInvitePath/);
 });
 
-test("invitation falls back to a Vietnam New Year countdown", async () => {
-  const shellSource = await readFile(
-    new URL("../components/InvitePageShell.tsx", import.meta.url),
-    "utf8",
-  );
-  const countdownSource = await readFile(
-    new URL("../components/Countdown.tsx", import.meta.url),
-    "utf8",
-  );
-
-  assert.doesNotMatch(shellSource, /getNextVietnamNewYear/);
-  assert.match(countdownSource, /getNextVietnamNewYear/);
-  assert.match(shellSource, /occasion={weddingDate \? "wedding" : "new-year"}/);
-  assert.match(countdownSource, /Đếm ngược đến năm mới/);
-  assert.match(countdownSource, /Chúc mừng năm mới/);
-  const fallback = renderToStaticMarkup(<Countdown targetDate={null} occasion="new-year" />);
-  assert.match(fallback, /Đếm ngược đến năm mới/);
+test("a temporary target retains the wedding countdown presentation", () => {
+  const fallback = renderToStaticMarkup(<Countdown targetDate={null} />);
+  assert.match(fallback, /Đếm ngược đến ngày cưới/);
+  assert.doesNotMatch(fallback, /Tết Dương lịch|năm mới|giao thừa|Ngày vui đã trọn vẹn/);
   assert.match(fallback, /role="timer"/);
   assert.match(fallback, /aria-live="off"/);
 });
@@ -89,14 +77,10 @@ test("countdown keeps the wedding presentation and handles a missing date", () =
   const weddingCountdown = renderToStaticMarkup(
     <Countdown
       targetDate="2026-12-20T04:00:00.000Z"
-      occasion="wedding"
     />,
   );
-  const hiddenCountdown = renderToStaticMarkup(<Countdown targetDate={null} />);
-
-  assert.match(weddingCountdown, /Cùng đếm ngược/);
   assert.match(weddingCountdown, /Đếm ngược đến ngày cưới/);
-  assert.equal(hiddenCountdown, "");
+  assert.doesNotMatch(weddingCountdown, /Tết Dương lịch|năm mới|giao thừa/);
 });
 
 test("renaming a guest keeps the existing invite id stable", async () => {
