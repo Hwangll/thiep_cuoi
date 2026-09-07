@@ -62,7 +62,11 @@ npm run lint
 npm run type-check
 npm test
 npm run build
+npx playwright install chromium # Chỉ cần ở lần đầu
+npm run test:e2e
 ```
+
+E2E chạy trên bản build production tại cổng 3100, kiểm tra bộ đếm ở màn hình 320/375/430px và thời điểm giao thừa theo giờ Việt Nam. Khi chưa có ngày cưới, mốc năm mới được tính lúc mở thiệp để trang đã cache không giữ năm cũ. Những test fallback này dùng cấu hình chưa có ngày cưới của dự án.
 
 ## Cấu trúc chính
 

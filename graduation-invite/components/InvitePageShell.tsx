@@ -14,6 +14,7 @@ type InvitePageShellProps = { guestName?: string };
 
 export default function InvitePageShell({ guestName }: InvitePageShellProps) {
   const displayName = guestName?.trim() || "Quý khách";
+  const weddingDate = getWeddingDate();
 
   return (
     <InvitationExperience guestName={displayName} musicUrl={weddingConfig.musicUrl}>
@@ -23,7 +24,10 @@ export default function InvitePageShell({ guestName }: InvitePageShellProps) {
           <Invitation guestName={displayName} />
           <FamilyDetails />
           <WeddingDetails />
-          <Countdown targetDate={getWeddingDate()?.toISOString() ?? null} />
+          <Countdown
+            targetDate={weddingDate?.toISOString() ?? null}
+            occasion={weddingDate ? "wedding" : "new-year"}
+          />
           <WeddingTimeline />
           <Album />
           <Location />
