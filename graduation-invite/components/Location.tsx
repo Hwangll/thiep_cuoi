@@ -1,6 +1,5 @@
 import { ArrowUpRight, MapPin } from "@phosphor-icons/react/dist/ssr";
 
-import RevealOnScroll from "@/components/RevealOnScroll";
 import { hasGoogleMapsUrl, weddingConfig } from "@/lib/wedding";
 
 export default function Location() {
@@ -8,8 +7,7 @@ export default function Location() {
   const hasVenue = Boolean(weddingConfig.venueName || weddingConfig.venueAddress);
 
   return (
-    <RevealOnScroll direction="up" className="w-full">
-      <section id="location" aria-labelledby="location-heading" className="mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-40 lg:py-48">
+    <section id="location" aria-labelledby="location-heading" className="mx-auto w-full max-w-7xl px-5 py-28 sm:px-8 sm:py-40 lg:py-48">
         <div className="grid overflow-hidden border border-[var(--line)] bg-[var(--surface-warm)] lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative min-h-72 overflow-hidden bg-[var(--forest)] p-8 text-white sm:min-h-96 sm:p-14">
             <div className="map-contour absolute inset-0 opacity-35" aria-hidden="true" />
@@ -40,7 +38,6 @@ export default function Location() {
             )}
           </div>
         </div>
-      </section>
-    </RevealOnScroll>
+    </section>
   );
 }

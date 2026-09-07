@@ -47,6 +47,14 @@ test("invitation retains project imagery and mobile layout safeguards", async ()
   assert.doesNotMatch(`${coverHtml}${contentHtml}${shellSource}`, /[—–]/);
 });
 
+test("location stays fully visible and provides the confirmed venue", async () => {
+  const source = await readFile(new URL("../components/Location.tsx", import.meta.url), "utf8");
+
+  assert.doesNotMatch(source, /RevealOnScroll|reveal-base/);
+  assert.match(source, /text-\[var\(--forest-deep\)\]/);
+  assert.match(source, /font-medium leading-7 text-\[var\(--ink\)\]/);
+});
+
 test("admin keeps CRUD field names and adds a mobile-safe layout", async () => {
   const source = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
 
