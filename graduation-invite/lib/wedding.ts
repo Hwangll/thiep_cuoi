@@ -48,10 +48,6 @@ export const weddingConfig = {
   } satisfies FamilyDetails,
   timeline: [] as TimelineEntry[],
   gallery: [] as WeddingImage[],
-  invitationMessage:
-    "Sự hiện diện của bạn là niềm vui và vinh hạnh đối với gia đình chúng tôi.",
-  thankYouMessage:
-    "Sự hiện diện của bạn là niềm vui và vinh hạnh đối với gia đình chúng tôi.",
 } as const;
 
 export const coupleNames = `${weddingConfig.groomName} & ${weddingConfig.brideName}`;

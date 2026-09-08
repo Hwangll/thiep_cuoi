@@ -1,7 +1,8 @@
+import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import { formatWeddingDate, weddingConfig } from "@/lib/wedding";
 
-export default function WeddingDetails() {
+export default function WeddingDetails({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
   const detailItems = [
     { label: "Ngày cưới", value: formatWeddingDate() },
     { label: "Đón khách", value: weddingConfig.guestArrivalTime },
@@ -15,7 +16,7 @@ export default function WeddingDetails() {
         <div className="grid gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
           <div>
             <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Thời gian và nghi lễ</p>
-            <h2 id="details-heading" className="mt-5 max-w-[8ch] font-[family-name:var(--font-great-vibes)] text-[clamp(3.8rem,8vw,7rem)] leading-[0.88] text-[var(--forest)]">Ngày chúng mình về chung một nhà</h2>
+            <h2 id="details-heading" className="mt-5 max-w-[8ch] font-[family-name:var(--font-great-vibes)] text-[clamp(3.8rem,8vw,7rem)] leading-[0.88] text-[var(--forest)]">{copy.details}</h2>
           </div>
 
           <div className="grid grid-flow-dense grid-cols-2 border-l border-t border-[var(--line)]">

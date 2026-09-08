@@ -17,5 +17,5 @@ export async function generateMetadata({ params }: InvitePageProps): Promise<Met
 export default async function InvitePage({ params }: InvitePageProps) {
   await connection();
   const guest = await readGuestById((await params).id);
-  return <InvitePageShell guestName={guest?.name} />;
+  return <InvitePageShell guestName={guest?.name} addressing={guest?.addressing} />;
 }

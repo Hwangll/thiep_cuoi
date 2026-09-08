@@ -84,3 +84,19 @@ graduation-invite/
 ---
 
 Made with care for Thành Nam & Quỳnh Anh.
+
+## Xưng hô riêng cho khách mời
+
+Chạy migration `graduation-invite/supabase/migrations/20260907120000_add_guest_addressing.sql` trên đúng dự án Supabase trước khi dùng tính năng lưu xưng hô. Migration chỉ thêm cột `guests.addressing` kiểu JSONB có thể để trống và ràng buộc dữ liệu; không sửa tên, ID, link hay dữ liệu khách cũ. Có thể chạy nội dung SQL trong SQL Editor của Supabase hoặc qua quy trình migration hiện có. Đọc thiệp vẫn có fallback với schema cũ; lưu cấu hình mới cần migration hoàn tất.
+
+Trong `/admin`, mở nhóm **Xưng hô trên thiệp** khi thêm hoặc sửa khách, chọn preset rồi chỉnh người mời tự xưng, cách gọi khách, lời mở đầu và tên hiển thị ghi đè nếu cần. Preview cập nhật ngay; bấm lưu trước khi sao chép link. Preset không suy đoán vai vế từ tên. Tên ghi đè được dùng nguyên vẹn, ví dụ “Hai bác và gia đình”. Khách mở link trên thiết bị khác sẽ nhận cấu hình đã lưu.
+
+Cấu hình mặc định và template dùng chung nằm tại `graduation-invite/lib/addressing.ts`. Khách cũ chưa có cấu hình giữ tên hiện tại ở đầu thiệp; nội dung dùng “chúng tôi”, “quý khách”, “Trân trọng kính mời”. Sau khi sửa, Server Action làm mới trang quản trị và cache trang thiệp.
+
+## Database local (SQLite)
+
+Dùng Node.js 22.13 trở lên. `.env.local` hiện đặt `GUEST_STORAGE=sqlite`; chạy app như bình thường. Database tự tạo tại `graduation-invite/data/guests.sqlite`, nhập một lần các khách từ `data/guests.json`, giữ ID cũ và lưu bền vững tên, trạng thái, xưng hô. File SQLite và các file WAL/SHM được bỏ qua bởi Git. Không xóa file database nếu cần giữ khách đã nhập. Có thể đặt `GUEST_SQLITE_PATH` thành đường dẫn tuyệt đối trên ổ đĩa bền vững.
+
+Khi backend Supabase sẵn sàng, chạy migration của dự án và đổi `GUEST_STORAGE=supabase`, rồi khởi động lại app. Hai kho dữ liệu độc lập; đổi biến môi trường **không tự chuyển dữ liệu local lên Supabase**. Database local phù hợp máy chủ có ổ đĩa bền vững; khi triển khai serverless, dùng Supabase.
+
+E2E tự tạo database SQLite tạm và dọn khi kết thúc, không ghi vào database đang dùng.

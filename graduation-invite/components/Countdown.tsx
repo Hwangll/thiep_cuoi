@@ -1,11 +1,12 @@
 "use client";
 
+import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
 import { useEffect, useState } from "react";
 import { getWeddingCountdownState, type CountdownState } from "@/lib/countdown";
 
-type CountdownProps = { targetDate: string | null };
+type CountdownProps = { targetDate: string | null; copy?: InvitationCopy };
 
-export default function Countdown({ targetDate }: CountdownProps) {
+export default function Countdown({ targetDate, copy = invitationCopy() }: CountdownProps) {
   const [countdown, setCountdown] = useState<CountdownState>({ status: "waiting" });
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
           Ngày vui đã trọn vẹn
         </p>
         <p className="mx-auto mt-6 max-w-[48ch] text-sm leading-7 text-[var(--ink-muted)]">
-          Chân thành cảm ơn bạn đã gửi lời chúc và chung vui cùng hai gia đình.
+          {copy.completed}
         </p>
       </section>
     );
@@ -59,7 +60,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
           Đếm ngược đến ngày cưới
         </h2>
         <p className="mx-auto mt-5 max-w-[46ch] text-sm leading-7 text-white/65">
-          Cùng đếm từng khoảnh khắc đến ngày chúng mình về chung một nhà.
+          {copy.countdown}
         </p>
       </div>
       <div role="timer" aria-live="off" className="mx-auto mt-12 grid max-w-4xl grid-cols-4 border-l border-t border-white/18">

@@ -1,77 +1,102 @@
 'use server';
 
+import { guestDatabaseError, type GuestMutationResult } from "@/lib/guest-errors";
 import { refresh, revalidatePath } from "next/cache";
 
+import { parseAddressing } from "@/lib/addressing";
 import { requireAdminRequest } from "@/lib/admin-auth-server";
 import { parseGuestId, parseGuestName, parseGuestStatus } from "@/lib/guest-input";
-import { createGuestId, readGuestStoreForAdmin } from "@/lib/guests";
-import { createSupabaseAdminClient } from "@/lib/supabase";
+import { createGuestId, readGuestStoreForAdmin, insertGuest, updateGuest, deleteGuest } from "@/lib/guests";
 
-export async function createGuestAction(formData: FormData) {
+class GuestInputError extends Error {}
+
+function readAddressing(formData: FormData) {
+  const raw = formData.get("addressing");
+  if (raw === null || raw === "") return null;
+  if (typeof raw !== "string" || raw.length > 4000) {
+    throw new GuestInputError("Cấu hình xưng hô không hợp lệ. Vui lòng kiểm tra lại.");
+  }
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (value === null) return null;
+    const addressing = parseAddressing(value);
+    if (!addressing) throw new Error("Invalid addressing");
+    return addressing;
+  } catch {
+    throw new GuestInputError("Cấu hình xưng hô không hợp lệ. Vui lòng kiểm tra lại.");
+  }
+}
+
+export async function createGuestAction(formData: FormData): Promise<GuestMutationResult> {
   await requireAdminRequest();
-  const name = parseGuestName(formData.get("name"));
+  try {
+    const name = parseGuestName(formData.get("name"));
+    const addressing = readAddressing(formData);
 
-  if (!name) {
-    return;
-  }
+    if (!name) {
+      throw new GuestInputError("Tên khách mời không hợp lệ.");
+    }
 
-  const store = await readGuestStoreForAdmin();
-  const nextGuest = {
-    id: createGuestId(
+    const store = await readGuestStoreForAdmin();
+    if (store.unavailable) return { error: store.error ?? guestDatabaseError(null) };
+    const nextGuest = {
+      id: createGuestId(
+        name,
+        store.data.map((guest) => guest.id),
+      ),
       name,
-      store.data.map((guest) => guest.id),
-    ),
-    name,
-    status: "pending" as const,
-  };
-  const supabase = createSupabaseAdminClient();
+      status: "pending" as const,
+      addressing,
+    };
+    await insertGuest(nextGuest);
 
-  const { error } = await supabase.from("guests").insert(nextGuest);
-
-  if (error) {
-    throw error;
+  } catch (error) {
+    return { error: error instanceof GuestInputError ? error.message : guestDatabaseError(error) };
   }
-
   revalidatePath("/admin");
   revalidatePath("/invite/[id]", "page");
   refresh();
+  return {};
+
 }
 
-export async function updateGuestAction(formData: FormData) {
+
+export async function updateGuestAction(formData: FormData): Promise<GuestMutationResult> {
   await requireAdminRequest();
-  const id = parseGuestId(formData.get("id"));
-  const name = parseGuestName(formData.get("name"));
-  const status = parseGuestStatus(formData.get("status"));
+  try {
+    const id = parseGuestId(formData.get("id"));
+    const name = parseGuestName(formData.get("name"));
+    const addressing = readAddressing(formData);
+    const status = parseGuestStatus(formData.get("status"));
 
-  if (!id || !name || !status) {
-    return;
-  }
+    if (!id || !name || !status) {
+      throw new GuestInputError("Thông tin khách mời không hợp lệ.");
+    }
 
-  const store = await readGuestStoreForAdmin();
-  const guest = store.data.find((item) => item.id === id);
+    const store = await readGuestStoreForAdmin();
+    if (store.unavailable) return { error: store.error ?? guestDatabaseError(null) };
+    const guest = store.data.find((item) => item.id === id);
 
-  if (!guest) {
-    return;
-  }
+    if (!guest) {
+      throw new GuestInputError("Khách mời không còn tồn tại. Vui lòng tải lại trang.");
+    }
 
-  const supabase = createSupabaseAdminClient();
-
-  const { error } = await supabase
-    .from("guests")
-    .update({
+    await updateGuest(guest.id, {
       name,
       status,
-    })
-    .eq("id", guest.id);
+      ...(formData.has("addressing") ? { addressing } : {}),
+    });
 
-  if (error) {
-    throw error;
+  } catch (error) {
+    return { error: error instanceof GuestInputError ? error.message : guestDatabaseError(error) };
   }
-
   revalidatePath("/admin");
   revalidatePath("/invite/[id]", "page");
   refresh();
+  return {};
+
 }
+
 
 export async function deleteGuestAction(formData: FormData) {
   await requireAdminRequest();
@@ -81,12 +106,7 @@ export async function deleteGuestAction(formData: FormData) {
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("guests").delete().eq("id", id);
-
-  if (error) {
-    throw error;
-  }
+  await deleteGuest(id);
 
   revalidatePath("/admin");
   revalidatePath("/invite/[id]", "page");

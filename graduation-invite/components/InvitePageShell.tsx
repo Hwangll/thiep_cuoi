@@ -10,27 +10,31 @@ import WeddingDetails from "@/components/WeddingDetails";
 import WeddingTimeline from "@/components/WeddingTimeline";
 import { getWeddingDate, weddingConfig } from "@/lib/wedding";
 
-type InvitePageShellProps = { guestName?: string };
+import { invitationCopy, splitGuestDisplayName, type Addressing } from "@/lib/addressing";
 
-export default function InvitePageShell({ guestName }: InvitePageShellProps) {
-  const displayName = guestName?.trim() || "Quý khách";
+type InvitePageShellProps = { guestName?: string; addressing?: Addressing | null };
+
+export default function InvitePageShell({ guestName, addressing }: InvitePageShellProps) {
+  const copy = invitationCopy(guestName, addressing);
+  const guestHeading = splitGuestDisplayName(copy.displayName, copy.guest);
   const weddingDate = getWeddingDate();
 
   return (
-    <InvitationExperience guestName={displayName} musicUrl={weddingConfig.musicUrl}>
+    <InvitationExperience guestName={guestHeading.name} guestHonorific={guestHeading.honorific} opening={copy.opening} musicUrl={weddingConfig.musicUrl}>
       <div className="invitation-page min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[var(--surface-canvas)]">
         <main id="wedding-content" tabIndex={-1} className="w-full max-w-full overflow-x-hidden bg-[var(--surface-paper)] outline-none">
           <Hero />
-          <Invitation guestName={displayName} />
+          <Invitation copy={copy} />
           <FamilyDetails />
-          <WeddingDetails />
+          <WeddingDetails copy={copy} />
           <Countdown
+            copy={copy}
             targetDate={weddingDate?.toISOString() ?? null}
           />
           <WeddingTimeline />
-          <Album />
-          <Location />
-          <ThankYou />
+          <Album copy={copy} />
+          <Location copy={copy} />
+          <ThankYou copy={copy} />
         </main>
       </div>
     </InvitationExperience>

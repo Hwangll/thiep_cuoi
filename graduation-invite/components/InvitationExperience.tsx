@@ -9,6 +9,8 @@ import { coupleNames, weddingPlaceholderImages } from "@/lib/wedding";
 type InvitationExperienceProps = {
   children: ReactNode;
   guestName: string;
+  guestHonorific: string | null;
+  opening: string;
   musicUrl: string;
 };
 
@@ -17,6 +19,8 @@ type OpeningState = "closed" | "opening" | "open";
 export default function InvitationExperience({
   children,
   guestName,
+  guestHonorific,
+  opening,
   musicUrl,
 }: InvitationExperienceProps) {
   const [openingState, setOpeningState] = useState<OpeningState>("closed");
@@ -108,9 +112,14 @@ export default function InvitationExperience({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(19,35,28,0.18)_0%,rgba(19,35,28,0.46)_52%,rgba(19,35,28,0.82)_100%)]" />
           <div className="invitation-cover__content">
             <p className="font-[family-name:var(--font-outfit)] text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-white/80">
-              Trân trọng kính mời
+              {opening}
             </p>
-            <h1 className="mx-auto mt-4 w-full max-w-[13ch] break-words font-[family-name:var(--font-great-vibes)] text-[clamp(3rem,14vw,5rem)] leading-[0.98] text-white [overflow-wrap:anywhere]">
+            {guestHonorific ? (
+              <p className="mt-4 font-[family-name:var(--font-outfit)] text-sm font-medium tracking-[0.08em] text-white/90">
+                {guestHonorific}
+              </p>
+            ) : null}
+            <h1 className={`mx-auto w-full max-w-[13ch] break-words font-[family-name:var(--font-great-vibes)] text-[clamp(3rem,14vw,5rem)] leading-[0.98] text-white [overflow-wrap:anywhere] sm:max-w-[38rem] ${guestHonorific ? "mt-2" : "mt-4"}`}>
               {guestName}
             </h1>
             <div className="mx-auto my-6 h-px w-12 bg-white/50" />

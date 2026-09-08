@@ -1,5 +1,6 @@
 "use client";
 
+import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
 import { useGSAP } from "@gsap/react";
 import { CaretLeft, CaretRight, X } from "@phosphor-icons/react";
 import gsap from "gsap";
@@ -44,7 +45,7 @@ function createGalleryItems(): GalleryItem[] {
   });
 }
 
-export default function Album() {
+export default function Album({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
@@ -123,7 +124,7 @@ export default function Album() {
         <h2 id="album-heading" className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(4rem,8vw,7rem)] leading-[0.86] text-[var(--forest)]">Album ảnh cưới</h2>
         <p className="mt-7 max-w-[34ch] text-sm leading-7 text-[var(--ink-muted)]">
           {weddingConfig.gallery.length > 0
-            ? "Mỗi khoảnh khắc là một phần ký ức chúng mình muốn được sẻ chia cùng bạn."
+            ? copy.album
             : "Ảnh cưới thật sẽ được cập nhật tại đây. Các khung hiện tại giúp giữ đúng bố cục khi thay ảnh."}
         </p>
       </div>

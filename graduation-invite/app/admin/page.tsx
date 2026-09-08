@@ -1,10 +1,13 @@
+import GuestMutationForm from "@/components/GuestMutationForm";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { createGuestAction, deleteGuestAction, updateGuestAction } from "@/app/admin/actions";
 import AdminSubmitButton from "@/components/AdminSubmitButton";
 import CopyInviteLinkButton from "@/components/CopyInviteLinkButton";
+import GuestAddressingFields from "@/components/GuestAddressingFields";
 import GuestStatusSelect from "@/components/GuestStatusSelect";
+import { buildInviteShareMessage } from "@/lib/addressing";
 import { requireAdminRequest } from "@/lib/admin-auth-server";
 import { getGuestInviteUrl, readGuestStoreForAdmin } from "@/lib/guests";
 
@@ -13,7 +16,7 @@ export const metadata: Metadata = {
   description: "Quản lý khách mời thiệp cưới.",
 };
 
-const guestFields = ["Tên khách mời", "Trạng thái", "Link mời", "Thao tác"];
+const guestFields = ["Tên khách mời", "Trạng thái", "Tin nhắn gửi kèm link", "Thao tác"];
 
 export default async function AdminPage() {
   await requireAdminRequest();
@@ -35,7 +38,7 @@ export default async function AdminPage() {
         </header>
 
         {guestStore.unavailable ? (
-          <p role="status" className="rounded-[16px] border border-[#d9c998] bg-[#fff8df] px-5 py-4 text-sm leading-6 text-[#6b5422]">Chưa thể kết nối danh sách khách mời. Hãy kiểm tra cấu hình Supabase rồi thử lại.</p>
+          <p role="status" className="rounded-[16px] border border-[#d9c998] bg-[#fff8df] px-5 py-4 text-sm leading-6 text-[#6b5422]">{guestStore.error ?? "Chưa thể kết nối danh sách khách mời. Hãy thử lại."}</p>
         ) : null}
 
         <section className="rounded-[16px] border border-white/80 bg-white/88 p-5 shadow-[0_22px_60px_rgba(37,58,46,0.08)] backdrop-blur-sm sm:p-7">
@@ -43,20 +46,8 @@ export default async function AdminPage() {
             Thêm khách mời
           </h2>
 
-          <form action={createGuestAction} className="mt-6 grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-            <label className="block min-w-0">
-              <span className="text-sm font-semibold text-[#5e6b62]">
-                Tên khách mời
-              </span>
-              <input
-                name="name"
-                placeholder="Nguyễn Văn A"
-                required
-                maxLength={120}
-                autoComplete="name"
-                className="mt-2 min-h-12 w-full min-w-0 rounded-[12px] border border-[#cbd3cc] bg-white px-4 py-3 text-sm text-[#26322b] outline-none transition focus:border-[#344b3c] focus:ring-2 focus:ring-[#344b3c]/15"
-              />
-            </label>
+          <GuestMutationForm action={createGuestAction} className="mt-6 grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <GuestAddressingFields key={`create-${guestStore.data.map((guest) => guest.id).join("-")}`} />
 
             <AdminSubmitButton
               pendingText="Đang tạo..."
@@ -64,7 +55,7 @@ export default async function AdminPage() {
             >
               Tạo khách mời
             </AdminSubmitButton>
-          </form>
+          </GuestMutationForm>
         </section>
 
         <section className="min-w-0 rounded-[16px] border border-white/80 bg-white/88 p-5 shadow-[0_22px_60px_rgba(37,58,46,0.08)] backdrop-blur-sm sm:p-7">
@@ -90,11 +81,11 @@ export default async function AdminPage() {
               <div className="divide-y divide-[#dfe4df]">
                 {guestStore.data.map((guest) => {
                   const inviteLink = getGuestInviteUrl(guest.id);
-                  const guestRowKey = `${guest.id}-${guest.status}`;
-                  const guestNameId = `guest-name-${guest.id}`;
+                  const inviteMessage = buildInviteShareMessage(guest.name, guest.addressing, inviteLink);
+                  const guestRowKey = `${guest.id}-${guest.status}-${guest.name}-${JSON.stringify(guest.addressing)}`;
 
                   return (
-                    <form
+                    <GuestMutationForm
                       key={guestRowKey}
                       action={updateGuestAction}
                       aria-label={`Cập nhật khách mời ${guest.name}`}
@@ -102,17 +93,7 @@ export default async function AdminPage() {
                     >
                       <input type="hidden" name="id" value={guest.id} />
 
-                      <label className="min-w-0" htmlFor={guestNameId}>
-                        <span className="mb-2 block text-xs font-semibold text-[#68766d] md:sr-only">Tên khách mời</span>
-                        <input
-                          id={guestNameId}
-                          name="name"
-                          defaultValue={guest.name}
-                          required
-                          maxLength={120}
-                          className="min-h-11 w-full min-w-0 rounded-[12px] border border-[#cbd3cc] bg-white px-3 py-2 text-sm text-[#26322b] outline-none transition focus:border-[#344b3c] focus:ring-2 focus:ring-[#344b3c]/15"
-                        />
-                      </label>
+                      <GuestAddressingFields initialName={guest.name} initialAddressing={guest.addressing} editing />
 
                       <div className="min-w-0">
                         <span className="mb-2 block text-xs font-semibold text-[#68766d] md:sr-only">Trạng thái</span>
@@ -123,15 +104,9 @@ export default async function AdminPage() {
                         />
                       </div>
 
-                      <div className="min-w-0">
-                        <span className="mb-2 block text-xs font-semibold text-[#68766d] md:sr-only">Link mời</span>
-                        <div className="min-h-11 min-w-0 rounded-[12px] bg-[#f2f5f2] px-3 py-2.5 text-xs break-all text-[#59675e]">
-                          {inviteLink}
-                        </div>
-                      </div>
+                      <CopyInviteLinkButton link={inviteLink} message={inviteMessage} />
 
                       <div className="flex min-w-0 flex-wrap gap-2 md:justify-end">
-                        <CopyInviteLinkButton link={inviteLink} />
                         <AdminSubmitButton pendingText="Đang lưu..." className="min-h-10 cursor-pointer whitespace-nowrap rounded-[12px] bg-[#344b3c] px-3 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
                           Lưu
                         </AdminSubmitButton>
@@ -139,7 +114,7 @@ export default async function AdminPage() {
                           Xoá
                         </AdminSubmitButton>
                       </div>
-                    </form>
+                    </GuestMutationForm>
                   );
                 })}
               </div>

@@ -1,8 +1,9 @@
+import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
 import { ArrowUpRight, MapPin } from "@phosphor-icons/react/dist/ssr";
 
 import { hasGoogleMapsUrl, weddingConfig } from "@/lib/wedding";
 
-export default function Location() {
+export default function Location({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
   const hasMaps = hasGoogleMapsUrl();
   const hasVenue = Boolean(weddingConfig.venueName || weddingConfig.venueAddress);
 
@@ -13,7 +14,7 @@ export default function Location() {
             <div className="map-contour absolute inset-0 opacity-35" aria-hidden="true" />
             <MapPin aria-hidden="true" size={38} weight="light" className="relative" />
             <p className="relative mt-20 max-w-sm font-[family-name:var(--font-outfit)] text-[clamp(2.2rem,5vw,4.6rem)] font-light leading-[0.98] tracking-[-0.04em]">
-              Hẹn gặp bạn tại ngày vui của chúng mình
+              {copy.location}
             </p>
           </div>
           <div className="flex flex-col justify-between bg-[var(--surface-paper)] p-8 sm:p-14">

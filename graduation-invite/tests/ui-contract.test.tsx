@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import Countdown from "@/components/Countdown";
+import CopyInviteLinkButton from "@/components/CopyInviteLinkButton";
 import InvitePageShell from "@/components/InvitePageShell";
 
 function renderInvitationContent(guestName = "Khách Mời") {
@@ -29,6 +30,7 @@ test("very long guest names can wrap without being clipped on mobile", () => {
   const html = renderToStaticMarkup(<InvitePageShell guestName={longGuestName} />);
 
   assert.match(html, /\[overflow-wrap:anywhere\]/);
+  assert.match(html, /sm:max-w-\[38rem\]/);
   assert.match(html, new RegExp(longGuestName));
 });
 
@@ -58,12 +60,27 @@ test("location stays fully visible and provides the confirmed venue", async () =
 test("admin keeps CRUD field names and adds a mobile-safe layout", async () => {
   const source = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
 
+  const fieldsSource = await readFile(new URL("../components/GuestAddressingFields.tsx", import.meta.url), "utf8");
   for (const fieldName of ["name", "status", "id"]) {
-    assert.match(source, new RegExp(`name=[{\"']${fieldName}`));
+    assert.match(source + fieldsSource, new RegExp(`name=[{\"']${fieldName}`));
   }
 
   assert.match(source, /overflow-x-hidden/);
   assert.match(source, /aria-label="Quản lý khách mời"/);
+});
+
+test("admin provides a one-click prepared invitation message", async () => {
+  const buttonHtml = renderToStaticMarkup(
+    <CopyInviteLinkButton link="/invite/lan" message={'Cháu xin gửi cô Lan thiệp mời đám cưới của chúng cháu ạ.\nRất mong cô và gia đình đến chung vui cùng chúng cháu!\n\n/invite/lan'} />,
+  );
+  const adminSource = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+  const buttonSource = await readFile(new URL("../components/CopyInviteLinkButton.tsx", import.meta.url), "utf8");
+
+  assert.match(buttonHtml, /Sao chép tin nhắn/);
+  assert.match(adminSource, /buildInviteShareMessage/);
+  assert.match(buttonSource, /new FormData/);
+  assert.match(buttonSource, /buildInviteShareMessage/);
+  assert.match(buttonSource, /clipboard\.writeText\(currentMessage\)/);
 });
 
 test("dynamic invite route remains in place and resolves guest names", async () => {
@@ -101,5 +118,5 @@ test("renaming a guest keeps the existing invite id stable", async () => {
 
   assert.doesNotMatch(updateAction, /createGuestId/);
   assert.doesNotMatch(updateAction, /id:\s*nextId/);
-  assert.match(updateAction, /\.eq\("id", guest\.id\)/);
+  assert.match(updateAction, /updateGuest\(guest\.id/);
 });
