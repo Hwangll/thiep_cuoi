@@ -1,12 +1,15 @@
 "use client";
 
-import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
+import Image from "next/image";
 import { useEffect, useState } from "react";
+
 import { getWeddingCountdownState, type CountdownState } from "@/lib/countdown";
+import { invitationCopy as copy } from "@/lib/invitation-copy";
+import { weddingConfig } from "@/lib/wedding";
 
-type CountdownProps = { targetDate: string | null; copy?: InvitationCopy };
+type CountdownProps = { targetDate: string | null };
 
-export default function Countdown({ targetDate, copy = invitationCopy() }: CountdownProps) {
+export default function Countdown({ targetDate }: CountdownProps) {
   const [countdown, setCountdown] = useState<CountdownState>({ status: "waiting" });
 
   useEffect(() => {
@@ -51,29 +54,31 @@ export default function Countdown({ targetDate, copy = invitationCopy() }: Count
   ];
 
   return (
-    <section aria-label="Đếm ngược đến ngày cưới" className="w-full bg-[var(--forest-deep)] px-5 py-24 text-white sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="font-[family-name:var(--font-outfit)] text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-white/60">
+    <section aria-label="Đếm ngược đến ngày cưới" className="photo-section text-white">
+      <Image src={weddingConfig.countdownImage.src} alt={weddingConfig.countdownImage.alt} fill sizes="100vw" className="object-cover object-[58%_50%] md:object-[50%_27%]" />
+      <div className="photo-section__shade" />
+      <div className="photo-section__content">
+        <p className="font-[family-name:var(--font-outfit)] text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-white/90">
           Cùng chờ ngày chung đôi
         </p>
-        <h2 className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(2.5rem,10vw,3rem)] leading-[1.15] sm:text-6xl">
+        <h2 className="mt-4 font-[family-name:var(--font-great-vibes)] text-[clamp(2.1rem,10.4vw,4rem)] leading-[1.15]">
           Đếm ngược đến ngày cưới
         </h2>
-        <p className="mx-auto mt-5 max-w-[46ch] text-sm leading-7 text-white/65">
+        <p className="mt-3 max-w-[30ch] text-balance font-[family-name:var(--font-serif)] text-[clamp(1.2rem,5vw,1.6rem)] leading-[1.35] text-white/95">
           {copy.countdown}
         </p>
-      </div>
-      <div role="timer" aria-live="off" className="mx-auto mt-12 grid max-w-4xl grid-cols-4 border-l border-t border-white/18">
-        {units.map(({ label, value }) => (
-          <div key={label} className="border-b border-r border-white/18 bg-white/[0.04] px-1 py-7 text-center sm:py-10">
-            <span className="block font-[family-name:var(--font-outfit)] text-[clamp(1.45rem,5vw,3.2rem)] font-light tabular-nums">
-              {value === null ? "--" : String(value).padStart(2, "0")}
-            </span>
-            <span className="mt-2 block font-[family-name:var(--font-outfit)] text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/60">
-              {label}
-            </span>
-          </div>
-        ))}
+        <div role="timer" aria-live="off" className="mt-auto grid w-full max-w-xl grid-cols-4 gap-2 sm:gap-4 md:mt-8">
+          {units.map(({ label, value }) => (
+            <div key={label} className="rounded-2xl border border-white/20 bg-[rgba(24,44,35,0.78)] px-1 pb-4 pt-3 text-center">
+              <span className="block font-[family-name:var(--font-serif)] text-[clamp(2.3rem,11vw,3.5rem)] leading-none tabular-nums [font-feature-settings:'lnum','tnum']">
+                {value === null ? "--" : String(value).padStart(2, "0")}
+              </span>
+              <span className="mt-2 block font-[family-name:var(--font-outfit)] text-xs text-white/80">
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,33 +1,56 @@
-import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
+import Ornament from "@/components/Ornament";
 import RevealOnScroll from "@/components/RevealOnScroll";
-import { formatWeddingDate, weddingConfig } from "@/lib/wedding";
+import WeddingCalendar from "@/components/WeddingCalendar";
+import { invitationCopy as copy } from "@/lib/invitation-copy";
+import { getWeddingDate, getWeddingDateParts, weddingConfig } from "@/lib/wedding";
 
-export default function WeddingDetails({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
-  const detailItems = [
-    { label: "Ngày cưới", value: formatWeddingDate() },
+export default function WeddingDetails() {
+  const weddingDate = getWeddingDate();
+  const date = weddingDate ? getWeddingDateParts(weddingDate) : null;
+  const times = [
     { label: "Đón khách", value: weddingConfig.guestArrivalTime },
     { label: "Làm lễ", value: weddingConfig.ceremonyTime },
     { label: "Khai tiệc", value: weddingConfig.partyTime },
-  ];
+  ].filter(({ value }) => value);
 
   return (
     <RevealOnScroll direction="up" className="w-full">
-      <section aria-labelledby="details-heading" className="mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-40 lg:py-48">
-        <div className="grid gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
-          <div>
-            <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Thời gian và nghi lễ</p>
-            <h2 id="details-heading" className="mt-5 max-w-[8ch] font-[family-name:var(--font-great-vibes)] text-[clamp(3.8rem,8vw,7rem)] leading-[0.88] text-[var(--forest)]">{copy.details}</h2>
-          </div>
+      <section id="details" aria-labelledby="details-heading" className="mx-auto max-w-3xl px-5 py-20 text-center sm:px-8 sm:py-32">
+        <p className="font-[family-name:var(--font-outfit)] text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Thời gian và nghi lễ</p>
+        <h2 id="details-heading" className="mx-auto mt-5 max-w-[14ch] text-balance font-[family-name:var(--font-great-vibes)] text-[clamp(2.7rem,12.5vw,5.5rem)] leading-[1.05] text-[var(--forest)]">{copy.details}</h2>
 
-          <div className="grid grid-flow-dense grid-cols-2 border-l border-t border-[var(--line)]">
-            {detailItems.map((item) => (
-              <div key={item.label} className="min-h-40 border-b border-r border-[var(--line)] bg-[var(--surface-paper)] p-5 sm:min-h-48 sm:p-8">
-                <p className="font-[family-name:var(--font-outfit)] text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[var(--ink-muted)]">{item.label}</p>
-                <p className={`mt-9 font-[family-name:var(--font-outfit)] leading-tight ${item.value ? "text-[clamp(1rem,2.6vw,1.55rem)] font-medium text-[var(--ink)]" : "text-sm font-normal italic text-[var(--ink-muted)]"}`}>
-                  {item.value || "Đang cập nhật"}
+        <div className="mt-10 rounded-[2rem] border border-[var(--line)] bg-[var(--surface-warm)] p-2 sm:mt-14">
+          <div className="rounded-[1.5rem] border border-white bg-[var(--surface-paper)] px-4 py-10 sm:px-10 sm:py-14">
+            {date ? (
+              <>
+                <div className="mx-auto grid max-w-md grid-cols-[1fr_auto_1fr] items-center gap-4 font-[family-name:var(--font-outfit)] sm:gap-7">
+                  <p className="border-y border-[var(--line)] py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink)] sm:text-sm">{date.weekday}</p>
+                  <p className="font-[family-name:var(--font-serif)] text-[clamp(4.5rem,22vw,7rem)] leading-none text-[var(--forest)] lining-nums tabular-nums">{String(date.day).padStart(2, "0")}</p>
+                  <p className="border-y border-[var(--line)] py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink)] sm:text-sm">Tháng {date.month}</p>
+                </div>
+                <p className="mt-2 font-[family-name:var(--font-serif)] text-2xl lining-nums tracking-[0.2em] text-[var(--ink-muted)]">{date.year}</p>
+                <Ornament className="mx-auto my-8 text-[var(--sage)]" />
+                <WeddingCalendar date={date} />
+              </>
+            ) : (
+              <>
+                <p className="font-[family-name:var(--font-great-vibes)] text-[clamp(2.8rem,13vw,4.5rem)] leading-none text-[var(--forest)]">Save the date</p>
+                <Ornament className="mx-auto my-7 text-[var(--sage)]" />
+                <p className="mx-auto max-w-[30ch] text-balance font-[family-name:var(--font-serif)] text-[1.35rem] leading-[1.5] text-[var(--ink)]">
+                  Ngày giờ chính thức sẽ được gia đình cập nhật tại đây.
                 </p>
-              </div>
-            ))}
+              </>
+            )}
+            {times.length > 0 ? (
+              <dl className="mx-auto mt-10 flex max-w-lg justify-center divide-x divide-[var(--line)]">
+                {times.map(({ label, value }) => (
+                  <div key={label} className="flex-1 px-2">
+                    <dt className="font-[family-name:var(--font-outfit)] text-xs text-[var(--ink-muted)]">{label}</dt>
+                    <dd className="mt-2 font-[family-name:var(--font-serif)] text-3xl text-[var(--forest)] lining-nums tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
           </div>
         </div>
       </section>

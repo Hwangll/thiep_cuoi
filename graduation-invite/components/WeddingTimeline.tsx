@@ -10,11 +10,11 @@ export default function WeddingTimeline() {
 
   return (
     <RevealOnScroll direction="up" className="w-full">
-      <section id="schedule" aria-labelledby="timeline-heading" className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-40 lg:py-48">
+      <section id="schedule" aria-labelledby="timeline-heading" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-40 lg:py-48">
         <div className="grid gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
           <div>
             <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Ngày chung đôi</p>
-            <h2 id="timeline-heading" className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(3.6rem,7vw,6.5rem)] leading-[0.9] text-[var(--forest)]">Lịch trình ngày cưới</h2>
+            <h2 id="timeline-heading" className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(2.8rem,7vw,6.5rem)] leading-[0.9] text-[var(--forest)]">Lịch trình ngày cưới</h2>
           </div>
           <ol className="border-t border-[var(--line)]">
             {entries.map((entry) => (

@@ -52,7 +52,7 @@ export default function FamilyDetails() {
 
   return (
     <RevealOnScroll direction="up" className="w-full">
-      <section aria-labelledby="family-heading" className="mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-40 lg:py-48">
+      <section aria-labelledby="family-heading" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-40 lg:py-48">
         <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <h2 id="family-heading" className="max-w-3xl font-[family-name:var(--font-outfit)] text-[clamp(2.7rem,6vw,5.5rem)] font-light leading-[0.95] tracking-[-0.045em] text-[var(--forest)]">
             Hai gia đình

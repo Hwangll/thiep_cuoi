@@ -1,18 +1,24 @@
-import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
-import { coupleNames, formatWeddingDate } from "@/lib/wedding";
+import Image from "next/image";
 
-export default function ThankYou({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
+import Ornament from "@/components/Ornament";
+import { invitationCopy as copy } from "@/lib/invitation-copy";
+import { coupleNames, formatWeddingDate, weddingConfig } from "@/lib/wedding";
+
+export default function ThankYou() {
   const weddingDate = formatWeddingDate();
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[var(--forest-deep)] px-5 py-28 text-center text-white sm:px-8 sm:py-40">
-      <div className="pointer-events-none absolute left-1/2 top-1/2 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/8" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 size-[24rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/8" />
-      <div className="relative mx-auto max-w-3xl">
-        <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-white/55">Trân trọng cảm ơn</p>
-        <p className="mx-auto mt-8 max-w-[48ch] text-base leading-8 text-white/75 sm:text-lg">{copy.thanks}</p>
-        <p className="mt-10 font-[family-name:var(--font-great-vibes)] text-[clamp(3.4rem,9vw,6.5rem)] leading-none text-white">{coupleNames}</p>
-        {weddingDate ? <p className="mt-7 font-[family-name:var(--font-outfit)] text-xs font-medium capitalize tracking-[0.14em] text-white/55">{weddingDate}</p> : null}
+    <footer className="photo-section text-white">
+      <Image src={weddingConfig.closingImage.src} alt={weddingConfig.closingImage.alt} fill sizes="100vw" className="object-cover object-[45%_50%] md:object-[50%_36%]" />
+      <div className="photo-section__shade" />
+      <div className="photo-section__content">
+        <p className="font-[family-name:var(--font-outfit)] text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-white/90">Trân trọng cảm ơn</p>
+        <p className="mt-5 max-w-[24ch] text-balance font-[family-name:var(--font-serif)] text-[clamp(1.45rem,6vw,2.1rem)] leading-[1.35] text-white md:max-w-[36ch]">{copy.thanks}</p>
+        <div className="mt-auto flex flex-col items-center md:mt-8">
+          <Ornament className="text-white/80" />
+          <p className="mt-4 whitespace-nowrap font-[family-name:var(--font-great-vibes)] text-[clamp(1.8rem,9.2vw,5rem)] leading-[1.15] text-white">{coupleNames}</p>
+          {weddingDate ? <p className="mt-3 font-[family-name:var(--font-outfit)] text-sm font-medium capitalize text-white/90">{weddingDate}</p> : null}
+        </div>
       </div>
     </footer>
   );

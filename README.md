@@ -1,6 +1,6 @@
 # Thiệp Cưới — Wedding Invitation
 
-Một trải nghiệm thiệp cưới số hiện đại dành cho **Thành Nam & Quỳnh Anh**, được xây dựng với Next.js. Website hỗ trợ thiệp cá nhân hóa theo từng khách mời, hiệu ứng mở thiệp, nhạc nền, lịch trình, album ảnh, bản đồ và trang quản trị danh sách khách mời.
+Một trải nghiệm thiệp cưới số hiện đại dành cho **Thành Nam & Quỳnh Anh**, được xây dựng với Next.js. Đây là website tĩnh, không có backend hay database: hiệu ứng mở thiệp, nhạc nền, lịch trình, đếm ngược, album ảnh và bản đồ. Mọi khách mời đều được xưng hô chung là "Quý khách".
 
 ![Màn hình mở thiệp cưới](docs/screenshots/invitation-cover.png)
 
@@ -15,44 +15,44 @@ Một trải nghiệm thiệp cưới số hiện đại dành cho **Thành Nam 
 
 ## Tính năng chính
 
-- Thiệp mời cá nhân hóa qua đường dẫn `/invite/[id]`.
+- Lời mời chung, xưng hô "chúng tôi" và "quý khách".
 - Hiệu ứng mở thiệp và nhạc nền có thể bật/tắt.
 - Giao diện responsive cho desktop và mobile.
 - Thông tin hai gia đình, lịch trình, đếm ngược, album và chỉ đường.
-- Trang `/admin` để tạo, cập nhật, sao chép link và xóa khách mời.
-- Lưu trữ danh sách khách mời bằng Supabase.
-- Xác thực Basic Auth cho khu vực quản trị.
+- Xuất ra HTML/CSS/JS tĩnh, đặt được trên mọi static hosting.
 
 ## Công nghệ
 
-- Next.js 16, React 19 và TypeScript
+- Next.js 16 (static export), React 19 và TypeScript
 - Tailwind CSS 4
-- GSAP và ScrollTrigger
-- Supabase
+- Hiệu ứng bằng CSS thuần
 - Node.js test runner
 
 ## Chạy dự án trên máy
 
 ```bash
 cd graduation-invite
-cp .env.example .env.local
 npm install
 npm run dev
 ```
 
 Mở [http://localhost:3000](http://localhost:3000) để xem thiệp.
 
-## Cấu hình môi trường
+## Build bản tĩnh
 
-| Biến | Mô tả |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | URL của dự án Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key dùng ở server |
-| `NEXT_PUBLIC_SITE_URL` | URL gốc dùng để tạo link mời |
-| `ADMIN_USERNAME` | Tên đăng nhập trang quản trị |
-| `ADMIN_PASSWORD` | Mật khẩu quản trị, tối thiểu 16 ký tự |
+```bash
+cd graduation-invite
+npm run build   # tạo thư mục out/
+npm start       # xem thử bản đã build
+```
 
-Chạy migration tại [`graduation-invite/supabase/migrations`](graduation-invite/supabase/migrations) để tạo bảng `guests`. Nội dung lễ cưới, thời gian, địa điểm, ảnh và nhạc được cấu hình tập trung tại [`graduation-invite/lib/wedding.ts`](graduation-invite/lib/wedding.ts).
+Đưa toàn bộ nội dung thư mục `graduation-invite/out/` lên hosting. Trang cần nằm ở gốc tên miền, ví dụ `https://ten-mien.vn/`.
+
+## Sửa nội dung
+
+- Tên, ngày giờ, địa điểm, gia đình, lịch trình, ảnh và nhạc: [`graduation-invite/lib/wedding.ts`](graduation-invite/lib/wedding.ts).
+- Lời mời và xưng hô: [`graduation-invite/lib/invitation-copy.ts`](graduation-invite/lib/invitation-copy.ts).
+- Ảnh đặt trong `graduation-invite/public/wedding/`. Bản tĩnh không tự nén ảnh, nên hãy thu nhỏ ảnh trước (đang dùng WebP rộng 1400px).
 
 ## Kiểm tra chất lượng
 
@@ -66,37 +66,19 @@ npx playwright install chromium # Chỉ cần ở lần đầu
 npm run test:e2e
 ```
 
-E2E chạy trên bản build production tại cổng 3100, kiểm tra bộ đếm ngày cưới ở màn hình 320/375/430px. Khi chưa có ngày cưới, đầu năm tiếp theo theo giờ Việt Nam chỉ là mốc đếm tạm; giao diện luôn là thiệp cưới. Mốc tạm tự chuyển sang năm tiếp theo khi hết hạn, không báo lễ cưới đã diễn ra. Ngày cưới chính thức được ưu tiên khi có cấu hình. Những test fallback này dùng cấu hình chưa có ngày cưới của dự án.
+E2E chạy trên bản tĩnh trong `out/` tại cổng 3100, nên cần `npm run build` trước. Bộ test kiểm tra bộ đếm ngày cưới ở màn hình 320/375/430px. Khi chưa có ngày cưới, đầu năm tiếp theo theo giờ Việt Nam chỉ là mốc đếm tạm; giao diện luôn là thiệp cưới. Mốc tạm tự chuyển sang năm tiếp theo khi hết hạn, không báo lễ cưới đã diễn ra. Ngày cưới chính thức được ưu tiên khi có cấu hình. Những test fallback này dùng cấu hình chưa có ngày cưới của dự án.
 
 ## Cấu trúc chính
 
 ```text
 graduation-invite/
-├── app/                 # Routes và server actions
+├── app/                 # Layout, trang thiệp và CSS
 ├── components/          # Thành phần giao diện thiệp cưới
-├── data/                # Dữ liệu mẫu
-├── lib/                 # Cấu hình, Supabase và nghiệp vụ
+├── lib/                 # Cấu hình lễ cưới, lời mời và đếm ngược
 ├── public/              # Ảnh, nhạc và tài nguyên tĩnh
-├── supabase/            # Migration và rollback
-└── tests/               # Security và UI contract tests
+└── tests/               # Unit test và E2E
 ```
 
 ---
 
 Made with care for Thành Nam & Quỳnh Anh.
-
-## Xưng hô riêng cho khách mời
-
-Chạy migration `graduation-invite/supabase/migrations/20260907120000_add_guest_addressing.sql` trên đúng dự án Supabase trước khi dùng tính năng lưu xưng hô. Migration chỉ thêm cột `guests.addressing` kiểu JSONB có thể để trống và ràng buộc dữ liệu; không sửa tên, ID, link hay dữ liệu khách cũ. Có thể chạy nội dung SQL trong SQL Editor của Supabase hoặc qua quy trình migration hiện có. Đọc thiệp vẫn có fallback với schema cũ; lưu cấu hình mới cần migration hoàn tất.
-
-Trong `/admin`, mở nhóm **Xưng hô trên thiệp** khi thêm hoặc sửa khách, chọn preset rồi chỉnh người mời tự xưng, cách gọi khách, lời mở đầu và tên hiển thị ghi đè nếu cần. Preview cập nhật ngay; bấm lưu trước khi sao chép link. Preset không suy đoán vai vế từ tên. Tên ghi đè được dùng nguyên vẹn, ví dụ “Hai bác và gia đình”. Khách mở link trên thiết bị khác sẽ nhận cấu hình đã lưu.
-
-Cấu hình mặc định và template dùng chung nằm tại `graduation-invite/lib/addressing.ts`. Khách cũ chưa có cấu hình giữ tên hiện tại ở đầu thiệp; nội dung dùng “chúng tôi”, “quý khách”, “Trân trọng kính mời”. Sau khi sửa, Server Action làm mới trang quản trị và cache trang thiệp.
-
-## Database local (SQLite)
-
-Dùng Node.js 22.13 trở lên. `.env.local` hiện đặt `GUEST_STORAGE=sqlite`; chạy app như bình thường. Database tự tạo tại `graduation-invite/data/guests.sqlite`, nhập một lần các khách từ `data/guests.json`, giữ ID cũ và lưu bền vững tên, trạng thái, xưng hô. File SQLite và các file WAL/SHM được bỏ qua bởi Git. Không xóa file database nếu cần giữ khách đã nhập. Có thể đặt `GUEST_SQLITE_PATH` thành đường dẫn tuyệt đối trên ổ đĩa bền vững.
-
-Khi backend Supabase sẵn sàng, chạy migration của dự án và đổi `GUEST_STORAGE=supabase`, rồi khởi động lại app. Hai kho dữ liệu độc lập; đổi biến môi trường **không tự chuyển dữ liệu local lên Supabase**. Database local phù hợp máy chủ có ổ đĩa bền vững; khi triển khai serverless, dùng Supabase.
-
-E2E tự tạo database SQLite tạm và dọn khi kết thúc, không ghi vào database đang dùng.

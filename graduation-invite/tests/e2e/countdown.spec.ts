@@ -33,13 +33,20 @@ for (const width of [320, 375, 430]) {
     await countdown.screenshot({ path: testInfo.outputPath(`countdown-${width}.png`) });
     await expect(page.getByText("Bát Tràng, Gia Lâm, Hà Nội", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Xem trên Google Maps" })).toHaveAttribute("href", /google\.com\/maps\/search/);
+    const mapsLinkFits = await page.locator("#location").evaluate((section) => {
+      const link = section.querySelector("a")!.getBoundingClientRect();
+      const card = section.querySelector(".grid")!.getBoundingClientRect();
+      return link.left >= card.left && link.right <= card.right;
+    });
+    expect(mapsLinkFits).toBe(true);
     expect(errors).toEqual([]);
   });
 }
 
 test("a temporary target rolls forward without celebrating or completing the wedding", async ({ page }) => {
   const start = new Date("2026-12-31T16:59:55Z");
-  await page.clock.install({ time: start });
+  // Install slightly earlier: the clock keeps ticking until pauseAt, which cannot go backwards.
+  await page.clock.install({ time: new Date(start.getTime() - 10_000) });
   await page.clock.pauseAt(start);
   await page.goto("/");
   await page.getByRole("button", { name: "Mở thiệp", exact: true }).click();

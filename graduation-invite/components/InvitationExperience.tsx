@@ -1,16 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { MusicNotes, SpeakerSlash } from "@phosphor-icons/react";
+import { EnvelopeSimpleOpen, MusicNotes, SpeakerSlash } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { coupleNames, weddingPlaceholderImages } from "@/lib/wedding";
+import FallingPetals from "@/components/FallingPetals";
+import Ornament from "@/components/Ornament";
+import { invitationCopy as copy } from "@/lib/invitation-copy";
+import { coupleNames, weddingConfig } from "@/lib/wedding";
 
 type InvitationExperienceProps = {
   children: ReactNode;
-  guestName: string;
-  guestHonorific: string | null;
-  opening: string;
   musicUrl: string;
 };
 
@@ -18,9 +18,6 @@ type OpeningState = "closed" | "opening" | "open";
 
 export default function InvitationExperience({
   children,
-  guestName,
-  guestHonorific,
-  opening,
   musicUrl,
 }: InvitationExperienceProps) {
   const [openingState, setOpeningState] = useState<OpeningState>("closed");
@@ -102,37 +99,36 @@ export default function InvitationExperience({
           className={`invitation-cover ${openingState === "opening" ? "invitation-cover--opening" : ""}`}
         >
           <Image
-            src={weddingPlaceholderImages[0].src}
+            src={weddingConfig.coverImage.src}
             alt=""
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center"
+            className="slow-zoom object-cover object-[45%_50%] md:object-[50%_38%]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(19,35,28,0.18)_0%,rgba(19,35,28,0.46)_52%,rgba(19,35,28,0.82)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(19,35,28,0.62)_0%,rgba(19,35,28,0.42)_42%,rgba(19,35,28,0.04)_60%,rgba(19,35,28,0.45)_100%)]" />
+          <FallingPetals />
           <div className="invitation-cover__content">
-            <p className="font-[family-name:var(--font-outfit)] text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-white/80">
-              {opening}
+            <p className="font-[family-name:var(--font-outfit)] text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-white/90">
+              {copy.opening}
             </p>
-            {guestHonorific ? (
-              <p className="mt-4 font-[family-name:var(--font-outfit)] text-sm font-medium tracking-[0.08em] text-white/90">
-                {guestHonorific}
-              </p>
-            ) : null}
-            <h1 className={`mx-auto w-full max-w-[13ch] break-words font-[family-name:var(--font-great-vibes)] text-[clamp(3rem,14vw,5rem)] leading-[0.98] text-white [overflow-wrap:anywhere] sm:max-w-[38rem] ${guestHonorific ? "mt-2" : "mt-4"}`}>
-              {guestName}
+            <h1 className="mx-auto mt-4 w-full font-[family-name:var(--font-great-vibes)] text-[clamp(3.4rem,18vw,5rem)] leading-[0.98] text-white">
+              {copy.guest}
             </h1>
-            <div className="mx-auto my-6 h-px w-12 bg-white/50" />
-            <p className="font-[family-name:var(--font-outfit)] text-sm tracking-[0.08em] text-white/86">
-              đến chung vui cùng {coupleNames}
+            <Ornament className="my-3 text-white/75" />
+            <p className="font-[family-name:var(--font-outfit)] text-balance text-[0.95rem] leading-7 tracking-[0.04em] text-white/90 sm:text-sm sm:tracking-[0.08em]">
+              đến chung vui cùng <span className="whitespace-nowrap">{coupleNames}</span>
             </p>
             <button
               type="button"
               onClick={openInvitation}
               disabled={openingState === "opening"}
-              className="mt-9 min-h-12 min-w-40 cursor-pointer border border-white bg-white px-7 font-[family-name:var(--font-outfit)] text-sm font-semibold tracking-[0.08em] text-[var(--forest-deep)] transition-[transform,background-color,color] duration-500 hover:-translate-y-0.5 hover:bg-transparent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"
+              className="invitation-cover__button inline-flex min-h-14 cursor-pointer items-center gap-4 rounded-full bg-white py-2 pl-7 pr-2 font-[family-name:var(--font-outfit)] text-sm font-semibold tracking-[0.08em] text-[var(--forest-deep)] transition-[transform,background-color,color] duration-500 hover:bg-[var(--surface-warm)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"
             >
               {openingState === "opening" ? "Đang mở thiệp" : "Mở thiệp"}
+              <span className="flex size-10 items-center justify-center rounded-full bg-[var(--forest-deep)] text-white">
+                <EnvelopeSimpleOpen aria-hidden="true" size={19} weight="light" />
+              </span>
             </button>
           </div>
         </section>

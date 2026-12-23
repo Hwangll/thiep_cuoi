@@ -1,182 +1,120 @@
 "use client";
 
-import { invitationCopy, type InvitationCopy } from "@/lib/addressing";
-import { useGSAP } from "@gsap/react";
 import { CaretLeft, CaretRight, X } from "@phosphor-icons/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type TouchEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
-import {
-  type WeddingImage,
-  weddingConfig,
-  weddingPlaceholderImages,
-} from "@/lib/wedding";
+import { invitationCopy as copy } from "@/lib/invitation-copy";
+import { weddingConfig } from "@/lib/wedding";
 
-gsap.registerPlugin(ScrollTrigger);
+const SWIPE_DISTANCE_PX = 45;
+const photos = weddingConfig.gallery;
 
-type GalleryItem = {
-  image: WeddingImage;
-  sourceIndex: number | null;
-};
+const controlClassName = "flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-300 hover:bg-white hover:text-[var(--forest-deep)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white";
 
-const editorialClasses = [
-  "col-span-2 aspect-[4/5] sm:col-span-4 sm:aspect-[4/5]",
-  "col-span-1 aspect-[3/4] sm:col-span-2 sm:aspect-[3/4]",
-  "col-span-1 aspect-[3/4] sm:col-span-2 sm:aspect-[3/4]",
-  "col-span-2 aspect-[16/10] sm:col-span-4 sm:aspect-[16/10]",
-  "col-span-1 aspect-[4/5] sm:col-span-3 sm:aspect-[4/5]",
-  "col-span-1 aspect-[4/5] sm:col-span-3 sm:aspect-[4/5]",
-];
+type LightboxProps = { index: number; onChange: (index: number) => void; onClose: () => void };
 
-function createGalleryItems(): GalleryItem[] {
-  const configuredImages = weddingConfig.gallery.slice(0, 12);
-  const requiredCount = Math.max(6, configuredImages.length);
-
-  return Array.from({ length: requiredCount }, (_, index) => {
-    const configuredImage = configuredImages[index];
-    if (configuredImage) return { image: configuredImage, sourceIndex: index };
-
-    return {
-      image: weddingPlaceholderImages[index % weddingPlaceholderImages.length],
-      sourceIndex: null,
-    };
-  });
-}
-
-export default function Album({ copy = invitationCopy() }: { copy?: InvitationCopy }) {
-  const sectionRef = useRef<HTMLElement>(null);
+function Lightbox({ index, onChange, onClose }: LightboxProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
-  const galleryItems = useMemo(createGalleryItems, []);
-  const activeImage = activeImageIndex === null ? null : weddingConfig.gallery[activeImageIndex];
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const photo = photos[index];
 
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      const media = gsap.matchMedia();
-      media.add("(min-width: 768px)", () => {
-        gsap.utils.toArray<HTMLElement>(".album-image").forEach((element) => {
-          gsap.fromTo(
-            element,
-            { autoAlpha: 0, scale: 0.94, y: 24 },
-            {
-              autoAlpha: 1,
-              scale: 1,
-              y: 0,
-              duration: 0.8,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: element,
-                start: "top 92%",
-                once: true,
-              },
-            },
-          );
-        });
-      });
-
-      return () => media.revert();
-    },
-    { scope: sectionRef },
-  );
+  const showPrevious = () => onChange((index - 1 + photos.length) % photos.length);
+  const showNext = () => onChange((index + 1) % photos.length);
 
   useEffect(() => {
-    if (activeImageIndex === null) return;
-
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setActiveImageIndex(null);
-      if (event.key === "ArrowLeft") showPreviousImage();
-      if (event.key === "ArrowRight") showNextImage();
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     };
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft") showPrevious();
+      if (event.key === "ArrowRight") showNext();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
-  function showPreviousImage() {
-    setActiveImageIndex((currentIndex) => {
-      if (currentIndex === null || weddingConfig.gallery.length === 0) return null;
-      return (currentIndex - 1 + weddingConfig.gallery.length) % weddingConfig.gallery.length;
-    });
+  function handleTouchStart(event: TouchEvent) {
+    // Ignore pinch-zoom gestures.
+    const touch = event.touches.length === 1 ? event.touches[0] : null;
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
   }
 
-  function showNextImage() {
-    setActiveImageIndex((currentIndex) => {
-      if (currentIndex === null || weddingConfig.gallery.length === 0) return null;
-      return (currentIndex + 1) % weddingConfig.gallery.length;
-    });
+  function handleTouchEnd(event: TouchEvent) {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+
+    const deltaX = event.changedTouches[0].clientX - start.x;
+    const deltaY = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(deltaX) < SWIPE_DISTANCE_PX || Math.abs(deltaX) < Math.abs(deltaY)) return;
+    if (deltaX > 0) showPrevious();
+    else showNext();
   }
+
+  // Rendered on <body> so no transformed ancestor can change what "fixed" is relative to.
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Ảnh lớn: ${photo.alt}`}
+      className="lightbox fixed inset-0 z-[70] flex flex-col bg-[rgba(12,22,17,0.97)]"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      <div className="flex justify-end px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <button ref={closeButtonRef} type="button" onClick={onClose} aria-label="Đóng ảnh lớn" className={controlClassName}>
+          <X aria-hidden="true" size={20} />
+        </button>
+      </div>
+      <div className="relative my-3 min-h-0 flex-1" onClick={onClose}>
+        <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="100vw" className="lightbox__photo object-contain px-3" />
+      </div>
+      <div className="flex items-center justify-center gap-7 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <button type="button" onClick={showPrevious} aria-label="Xem ảnh trước" className={controlClassName}><CaretLeft aria-hidden="true" size={22} /></button>
+        <p aria-live="polite" className="min-w-12 text-center font-[family-name:var(--font-outfit)] text-sm tabular-nums text-white/85">{index + 1}/{photos.length}</p>
+        <button type="button" onClick={showNext} aria-label="Xem ảnh tiếp theo" className={controlClassName}><CaretRight aria-hidden="true" size={22} /></button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export default function Album() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
-    <section ref={sectionRef} id="album" aria-labelledby="album-heading" className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-28 sm:px-8 sm:py-40 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:py-48">
-      <div className="album-heading-wrap h-fit lg:pt-4">
-        <p className="font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">Những khung hình yêu thương</p>
-        <h2 id="album-heading" className="mt-5 font-[family-name:var(--font-great-vibes)] text-[clamp(4rem,8vw,7rem)] leading-[0.86] text-[var(--forest)]">Album ảnh cưới</h2>
-        <p className="mt-7 max-w-[34ch] text-sm leading-7 text-[var(--ink-muted)]">
-          {weddingConfig.gallery.length > 0
-            ? copy.album
-            : "Ảnh cưới thật sẽ được cập nhật tại đây. Các khung hiện tại giúp giữ đúng bố cục khi thay ảnh."}
-        </p>
+    <section id="album" aria-labelledby="album-heading" className="mx-auto w-full max-w-7xl px-4 pb-24 pt-20 sm:px-8 sm:pb-36 sm:pt-32">
+      <div className="text-center">
+        <p className="font-[family-name:var(--font-outfit)] text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[var(--ink-muted)]">Những khung hình yêu thương</p>
+        <h2 id="album-heading" className="mt-4 font-[family-name:var(--font-great-vibes)] text-[clamp(3.2rem,15.5vw,6.5rem)] leading-[1.05] text-[var(--forest)]">Album ảnh cưới</h2>
+        <p className="mx-auto mt-4 max-w-[34ch] text-balance text-base leading-7 text-[var(--ink-muted)]">{copy.album}</p>
       </div>
 
-      <div className="grid grid-flow-dense grid-cols-2 gap-2 sm:grid-cols-6 sm:gap-3">
-        {galleryItems.map((item, index) => {
-          const itemClassName = editorialClasses[index % editorialClasses.length];
-          const image = (
-            <>
-              <Image
-                src={item.image.src}
-                alt={item.sourceIndex === null ? "Ảnh trang trí thay chỗ cho ảnh cưới đang chờ cập nhật" : item.image.alt}
-                fill
-                sizes="(max-width: 639px) 50vw, (max-width: 1023px) 66vw, 45vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              {item.sourceIndex === null ? (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(22,39,31,0.76)] to-transparent px-4 pb-4 pt-12 font-[family-name:var(--font-outfit)] text-[0.62rem] font-medium uppercase tracking-[0.16em] text-white/85">
-                  Ảnh cưới đang cập nhật
-                </div>
-              ) : null}
-            </>
-          );
+      {/* Cột chẵn lệch xuống để tạo nhịp so le; ảnh giữ nguyên tỉ lệ 2:3, không bị cắt. */}
+      <ul className="mt-10 grid grid-cols-2 gap-3 pb-10 sm:mt-16 sm:gap-5 md:grid-cols-4 md:pb-16">
+        {photos.map((photo, index) => (
+          <li key={photo.src} className="relative even:top-10 md:even:top-16">
+            <div className="reveal-base reveal-from-down">
+              <button type="button" onClick={() => setActiveIndex(index)} aria-label={`Xem ảnh lớn: ${photo.alt}`} className="group relative block aspect-[2/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-[var(--surface-soft)] transition-transform duration-500 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--forest)]">
+                <Image src={photo.src} alt="" fill sizes="(max-width: 767px) 50vw, 25vw" className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105" />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-          return item.sourceIndex === null ? (
-            <div key={`placeholder-${index}`} className={`album-image group relative overflow-hidden bg-[var(--surface-soft)] ${itemClassName}`}>{image}</div>
-          ) : (
-            <button key={`${item.image.src}-${index}`} type="button" onClick={() => setActiveImageIndex(item.sourceIndex)} aria-label={`Xem ảnh lớn: ${item.image.alt}`} className={`album-image group relative cursor-zoom-in overflow-hidden bg-[var(--surface-soft)] text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--forest)] ${itemClassName}`}>
-              {image}
-            </button>
-          );
-        })}
-      </div>
-
-      {activeImage ? (
-        <div role="dialog" aria-modal="true" aria-label={`Ảnh lớn: ${activeImage.alt}`} className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(12,22,17,0.94)] p-4 sm:p-8" onMouseDown={(event) => {
-          if (event.currentTarget === event.target) setActiveImageIndex(null);
-        }}>
-          <button ref={closeButtonRef} type="button" onClick={() => setActiveImageIndex(null)} aria-label="Đóng ảnh lớn" className="absolute right-4 top-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/35 text-white transition-colors hover:bg-white hover:text-[var(--forest-deep)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:right-7 sm:top-7">
-            <X aria-hidden="true" size={20} />
-          </button>
-          {weddingConfig.gallery.length > 1 ? (
-            <>
-              <button type="button" onClick={showPreviousImage} aria-label="Xem ảnh trước" className="absolute left-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/35 text-white transition-colors hover:bg-white hover:text-[var(--forest-deep)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:left-7"><CaretLeft aria-hidden="true" size={22} /></button>
-              <button type="button" onClick={showNextImage} aria-label="Xem ảnh tiếp theo" className="absolute right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/35 text-white transition-colors hover:bg-white hover:text-[var(--forest-deep)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:right-7"><CaretRight aria-hidden="true" size={22} /></button>
-            </>
-          ) : null}
-          <div className="relative h-[82svh] w-[86vw] max-w-6xl">
-            <Image src={activeImage.src} alt={activeImage.alt} fill sizes="90vw" className="object-contain" priority />
-          </div>
-        </div>
-      ) : null}
+      {activeIndex !== null ? <Lightbox index={activeIndex} onChange={setActiveIndex} onClose={() => setActiveIndex(null)} /> : null}
     </section>
   );
 }

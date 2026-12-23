@@ -57,7 +57,7 @@ body {
   display: flex;
   min-width: 320px;
   min-height: 100svh;
-  align-items: center;
+  align-items: flex-start; /* Chữ nằm trên hàng cây, không che mặt cô dâu chú rể. */
   justify-content: center;
   overflow: hidden;
   background: var(--forest-deep);
@@ -68,8 +68,23 @@ body {
   position: relative;
   z-index: 1;
   width: min(100% - 2rem, 38rem);
-  padding: 1.5rem 1rem;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.5rem, 11svh, 7rem) 1rem max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));
   text-align: center;
+}
+
+/* Điện thoại: nút mở thiệp nằm sát đáy, chừa phần giữa cho gương mặt. */
+.invitation-cover__button {
+  margin-top: auto;
+}
+
+@media (min-width: 768px) {
+  .invitation-cover__button {
+    margin-top: 1.75rem;
+  }
 }
 
 .invitation-cover--opening {
@@ -83,7 +98,7 @@ body {
 }
 
 .invitation-content-enter {
-  animation: content-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: content-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes invitation-open {
@@ -115,7 +130,7 @@ body {
 
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
@@ -130,6 +145,132 @@ body {
   }
 }
 
+/* Khung vòm quanh ảnh lời mời */
+.arch-frame {
+  padding: 0.6rem;
+  border: 1px solid var(--sage);
+  border-radius: 50% 50% 2rem 2rem / 34% 34% 2rem 2rem;
+}
+
+.arch-frame > div {
+  overflow: hidden;
+  border-radius: 50% 50% 1.5rem 1.5rem / 33.33% 33.33% 1.5rem 1.5rem;
+}
+
+/* Ảnh tràn màn hình: chữ ở trên và dưới, chừa phần giữa cho gương mặt. */
+.photo-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+
+.photo-section__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(19, 35, 28, 0.74) 0%, rgba(19, 35, 28, 0.5) 32%, rgba(19, 35, 28, 0) 46%, rgba(19, 35, 28, 0) 60%, rgba(19, 35, 28, 0.72) 82%, rgba(19, 35, 28, 0.9) 100%);
+}
+
+.photo-section__content {
+  position: relative;
+  display: flex;
+  min-height: max(100svh, 44rem);
+  flex-direction: column;
+  align-items: center;
+  padding: 4.5rem 1.25rem 3.5rem;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .photo-section__shade {
+    background: linear-gradient(180deg, rgba(19, 35, 28, 0.78) 0%, rgba(19, 35, 28, 0.5) 50%, rgba(19, 35, 28, 0) 66%, rgba(19, 35, 28, 0.3) 100%);
+  }
+}
+
+.slow-zoom {
+  animation: slow-zoom 16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.07);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: -5%;
+  border-radius: 80% 10% 70% 20%;
+  background: linear-gradient(135deg, #fdf1f1, #edc3c9);
+  opacity: 0;
+  animation: petal-fall linear infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg);
+  }
+
+  12%,
+  80% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 108svh, 0) rotate(300deg) rotateX(220deg);
+  }
+}
+
+.wedding-heart {
+  animation: heart-beat 2.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+@keyframes heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.lightbox {
+  animation: lightbox-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lightbox__photo {
+  animation: lightbox-photo-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lightbox-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 .map-contour {
   background-image:
     radial-gradient(circle at 24% 36%, transparent 0 2.2rem, rgba(255, 255, 255, 0.22) 2.25rem 2.3rem, transparent 2.35rem 4.8rem, rgba(255, 255, 255, 0.16) 4.85rem 4.9rem, transparent 5rem),
@@ -139,6 +280,7 @@ body {
 }
 
 #invitation,
+#details,
 #schedule,
 #album,
 #location {
@@ -226,5 +368,9 @@ body {
 
   .invitation-cover--opening {
     opacity: 0;
+  }
+
+  .petals {
+    display: none;
   }
 }

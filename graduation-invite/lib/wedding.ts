@@ -17,6 +17,17 @@ export type TimelineEntry = {
   description?: string;
 };
 
+const photos = {
+  gardenEmbrace: { src: "/wedding/hiu00971.webp", alt: "Cô dâu chú rể tựa vào nhau bên hàng cây xanh", width: 1400, height: 2100 },
+  studioFull: { src: "/wedding/hiu01481.webp", alt: "Cô dâu chú rể nhìn nhau trên phông nền trắng", width: 1400, height: 2102 },
+  studioBouquet: { src: "/wedding/hiu01586.webp", alt: "Cô dâu chú rể cùng nâng bó hoa cưới", width: 1400, height: 2102 },
+  ringBox: { src: "/wedding/hiu01728.webp", alt: "Chú rể trao hộp nhẫn, cô dâu mỉm cười", width: 1400, height: 2104 },
+  gardenHands: { src: "/wedding/hiu01823.webp", alt: "Cô dâu chú rể nắm tay trong khu vườn", width: 1400, height: 2099 },
+  gardenVows: { src: "/wedding/hiu01892.webp", alt: "Cô dâu chú rể đọc lời thề dưới những cánh hoa bay", width: 1400, height: 2099 },
+  studioFlowers: { src: "/wedding/hiu02516.webp", alt: "Cô dâu chú rể đứng giữa những khóm hoa", width: 1400, height: 2099 },
+  gardenWalk: { src: "/wedding/mb-00116.webp", alt: "Cô dâu chú rể nắm tay dạo bước trên cỏ", width: 1400, height: 2103 },
+} satisfies Record<string, WeddingImage>;
+
 /**
  * Nguồn dữ liệu duy nhất của thiệp cưới.
  *
@@ -35,7 +46,11 @@ export const weddingConfig = {
   venueAddress: "Bát Tràng, Gia Lâm, Hà Nội",
   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=B%C3%A1t%20Tr%C3%A0ng%2C%20Gia%20L%C3%A2m%2C%20H%C3%A0%20N%E1%BB%99i",
   musicUrl: "",
-  heroImage: null as WeddingImage | null,
+  coverImage: photos.gardenVows,
+  heroImage: photos.gardenEmbrace,
+  invitationImage: photos.studioFlowers,
+  countdownImage: photos.gardenWalk,
+  closingImage: photos.gardenHands,
   groomFamily: {
     fatherName: "",
     motherName: "",
@@ -47,25 +62,19 @@ export const weddingConfig = {
     address: "",
   } satisfies FamilyDetails,
   timeline: [] as TimelineEntry[],
-  gallery: [] as WeddingImage[],
+  gallery: [
+    photos.studioBouquet,
+    photos.ringBox,
+    photos.gardenEmbrace,
+    photos.gardenWalk,
+    photos.gardenVows,
+    photos.studioFull,
+    photos.studioFlowers,
+    photos.gardenHands,
+  ] as WeddingImage[],
 } as const;
 
 export const coupleNames = `${weddingConfig.groomName} & ${weddingConfig.brideName}`;
-
-export const weddingPlaceholderImages: WeddingImage[] = [
-  {
-    src: "/wedding/stationery-hero.webp",
-    alt: "Phong bì cưới trắng bên hoa mao lương và cành ô liu",
-    width: 1122,
-    height: 1402,
-  },
-  {
-    src: "/wedding/floral-detail.webp",
-    alt: "Hoa trắng và ruy băng lụa trên nền giấy thủ công",
-    width: 1536,
-    height: 1024,
-  },
-];
 
 export function getWeddingDate(): Date | null {
   const value = weddingConfig.weddingDate.trim();
@@ -85,6 +94,18 @@ export function formatWeddingDate(date = getWeddingDate()): string {
     year: "numeric",
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(date);
+}
+
+export type WeddingDateParts = { weekday: string; day: number; month: number; year: number };
+
+export function getWeddingDateParts(date: Date): WeddingDateParts {
+  const vietnamTime = new Date(date.getTime() + 7 * 3_600_000);
+  return {
+    weekday: new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: "Asia/Ho_Chi_Minh" }).format(date),
+    day: vietnamTime.getUTCDate(),
+    month: vietnamTime.getUTCMonth() + 1,
+    year: vietnamTime.getUTCFullYear(),
+  };
 }
 
 export function hasFamilyDetails(family: FamilyDetails): boolean {
