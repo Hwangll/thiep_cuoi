@@ -11,18 +11,36 @@
   --forest-deep: #182c23;
   --sage: #91a493;
   --line: #ccd1c9;
+  /* Màu mép trên của ảnh đầu trang: ảnh tan dần vào màu này để liền với thanh giờ. */
+  --photo-edge: #1d2f20;
+  /* Phần ảnh kéo dài xuống sau thanh địa chỉ nổi của điện thoại. */
+  --toolbar-bleed: 6rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --toolbar-bleed: 0rem;
+  }
+}
+
+:root:has(.invitation-cover) {
+  --photo-edge: #56625c;
+}
+
+/* Safari iOS 26+ bỏ qua theme-color và lấy màu nền này tô sau thanh giờ. */
+html,
+body {
+  background-color: var(--photo-edge);
 }
 
 html {
   color-scheme: light;
-  background: var(--surface-canvas);
   scroll-behavior: smooth;
 }
 
 body {
   min-width: 320px;
   overflow-x: hidden;
-  background: var(--surface-canvas);
   color: var(--ink);
   font-family: var(--font-outfit), sans-serif;
 }
@@ -39,24 +57,16 @@ body {
     var(--surface-paper);
 }
 
-.invitation-page::before {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  content: "";
-  opacity: 0.018;
-  background-image: repeating-linear-gradient(112deg, #17251e 0, #17251e 1px, transparent 1px, transparent 4px);
-  mix-blend-mode: multiply;
-}
-
+/*
+ * Không dùng position: fixed: Safari iOS 26+ không vẽ phần tử fixed ra sau thanh giờ
+ * và thanh địa chỉ mà tô màu đặc vào đó. touch-action chặn kéo khi thiệp chưa mở.
+ */
 .invitation-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+  position: relative;
   display: flex;
   min-width: 320px;
-  min-height: 100svh;
+  min-height: calc(100lvh + var(--toolbar-bleed));
+  touch-action: pinch-zoom;
   align-items: flex-start; /* Chữ nằm trên hàng cây, không che mặt cô dâu chú rể. */
   justify-content: center;
   overflow: hidden;
@@ -64,9 +74,18 @@ body {
   isolation: isolate;
 }
 
+.photo-edge-fade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 8rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--photo-edge), transparent);
+}
+
 .invitation-cover__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(100% - 2rem, 38rem);
   display: flex;
   min-height: 100svh;
@@ -187,8 +206,11 @@ body {
   }
 }
 
-.slow-zoom {
-  animation: slow-zoom 16s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Chỉ chạy trên màn lớn: phóng ảnh toàn màn hình làm điện thoại vẽ lại nặng, cánh hoa bị giật. */
+@media (min-width: 768px) {
+  .slow-zoom {
+    animation: slow-zoom 16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes slow-zoom {
@@ -209,30 +231,40 @@ body {
   pointer-events: none;
 }
 
+/* Mỗi cánh là một lớp, chỉ đổi transform để GPU tự chạy mà không phải vẽ lại. */
 .petal {
+  --fall: calc(100lvh + var(--toolbar-bleed) + 4rem);
   position: absolute;
-  top: -5%;
+  top: -2rem;
   border-radius: 80% 10% 70% 20%;
-  background: linear-gradient(135deg, #fdf1f1, #edc3c9);
-  opacity: 0;
+  background: linear-gradient(135deg, rgba(253, 241, 241, 0.85), rgba(237, 195, 201, 0.85));
   animation: petal-fall linear infinite;
+  will-change: transform;
 }
 
+.petals--paused .petal {
+  animation-play-state: paused;
+}
+
+/* Rơi đều, đung đưa theo hình sin (2 nhịp mỗi lượt rơi). */
 @keyframes petal-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg);
-  }
-
-  12%,
-  80% {
-    opacity: 0.8;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--drift), 108svh, 0) rotate(300deg) rotateX(220deg);
-  }
+  0% { transform: translate3d(calc(var(--drift) * 0), calc(var(--fall) * 0), 0) rotate(0deg); }
+  6.25% { transform: translate3d(calc(var(--drift) * 0.71), calc(var(--fall) * 0.0625), 0) rotate(47deg); }
+  12.5% { transform: translate3d(calc(var(--drift) * 1), calc(var(--fall) * 0.125), 0) rotate(76deg); }
+  18.75% { transform: translate3d(calc(var(--drift) * 0.71), calc(var(--fall) * 0.1875), 0) rotate(79deg); }
+  25% { transform: translate3d(calc(var(--drift) * 0), calc(var(--fall) * 0.25), 0) rotate(63deg); }
+  31.25% { transform: translate3d(calc(var(--drift) * -0.71), calc(var(--fall) * 0.3125), 0) rotate(46deg); }
+  37.5% { transform: translate3d(calc(var(--drift) * -1), calc(var(--fall) * 0.375), 0) rotate(49deg); }
+  43.75% { transform: translate3d(calc(var(--drift) * -0.71), calc(var(--fall) * 0.4375), 0) rotate(78deg); }
+  50% { transform: translate3d(calc(var(--drift) * 0), calc(var(--fall) * 0.5), 0) rotate(125deg); }
+  56.25% { transform: translate3d(calc(var(--drift) * 0.71), calc(var(--fall) * 0.5625), 0) rotate(172deg); }
+  62.5% { transform: translate3d(calc(var(--drift) * 1), calc(var(--fall) * 0.625), 0) rotate(201deg); }
+  68.75% { transform: translate3d(calc(var(--drift) * 0.71), calc(var(--fall) * 0.6875), 0) rotate(204deg); }
+  75% { transform: translate3d(calc(var(--drift) * 0), calc(var(--fall) * 0.75), 0) rotate(188deg); }
+  81.25% { transform: translate3d(calc(var(--drift) * -0.71), calc(var(--fall) * 0.8125), 0) rotate(171deg); }
+  87.5% { transform: translate3d(calc(var(--drift) * -1), calc(var(--fall) * 0.875), 0) rotate(174deg); }
+  93.75% { transform: translate3d(calc(var(--drift) * -0.71), calc(var(--fall) * 0.9375), 0) rotate(203deg); }
+  100% { transform: translate3d(calc(var(--drift) * 0), calc(var(--fall) * 1), 0) rotate(250deg); }
 }
 
 .wedding-heart {
@@ -314,13 +346,11 @@ body {
 @keyframes reveal-in {
   from {
     opacity: 0.08;
-    filter: blur(4px);
     transform: translate3d(var(--reveal-x), var(--reveal-y), 0);
   }
 
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0);
   }
 }

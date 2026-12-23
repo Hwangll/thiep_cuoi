@@ -10,7 +10,7 @@ const navItems = [
 
 export default function WeddingNav() {
   return (
-    <nav aria-label="Điều hướng thiệp cưới" className="absolute inset-x-0 top-0 z-30 px-4 py-4 sm:px-8 sm:py-6">
+    <nav aria-label="Điều hướng thiệp cưới" className="absolute inset-x-0 top-0 z-30 px-[max(1rem,env(safe-area-inset-left))] pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-[max(2rem,env(safe-area-inset-left))] sm:py-6">
       <div className="mx-auto flex max-w-7xl items-center justify-between text-white">
         <a href="#hero" className="font-[family-name:var(--font-great-vibes)] whitespace-nowrap text-[clamp(1.2rem,6vw,1.5rem)] leading-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           {coupleNames}

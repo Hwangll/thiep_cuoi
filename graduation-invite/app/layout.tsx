@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Thành Nam & Quỳnh Anh | Thiệp cưới" },
 };
 
-// Màu thanh địa chỉ trên trình duyệt điện thoại, khớp với nền ảnh bìa.
-export const viewport: Viewport = { themeColor: "#182c23" };
+// viewportFit: cover để ảnh hiện cả sau thanh địa chỉ của iPhone. themeColor chỉ còn tác dụng trên Android.
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#56625c" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="vi" className={`${serif.variable} ${greatVibes.variable} ${sansVietnamese.variable} h-full`}><body className="min-h-full">{children}</body></html>;

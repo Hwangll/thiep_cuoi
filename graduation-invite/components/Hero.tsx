@@ -15,7 +15,8 @@ export default function Hero() {
     <section id="hero" className="relative min-h-[100svh] w-full overflow-hidden bg-[var(--forest-deep)] text-white">
       <WeddingNav />
       <FallingPetals />
-      <div className="relative grid min-h-[100svh] w-full md:grid-cols-[0.92fr_1.08fr]">
+      <div className="photo-edge-fade" />
+      <div className="relative grid min-h-[calc(100lvh+var(--toolbar-bleed))] w-full content-start md:grid-cols-[0.92fr_1.08fr]">
         <div className="relative z-10 flex min-h-[100svh] flex-col items-center justify-end px-5 pb-14 pt-28 text-center sm:px-10 sm:pb-16 md:min-h-[100svh] md:items-start md:px-[clamp(3rem,7vw,7rem)] md:text-left md:pb-[clamp(4rem,10vh,8rem)]">
           <div className="pointer-events-none absolute -left-24 top-24 hidden md:block size-72 rounded-full bg-[#9cb39f]/15 blur-3xl" />
           <p className="relative font-[family-name:var(--font-outfit)] text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-white [text-shadow:0_1px_10px_rgba(19,35,28,0.95)] md:text-white/68 md:[text-shadow:none]">

@@ -25,15 +25,11 @@ export default function InvitationExperience({
   const [hasPlayableMusic, setHasPlayableMusic] = useState(Boolean(musicUrl));
   const audioRef = useRef<HTMLAudioElement>(null);
 
+  // The cover is part of the page, so always start at the top, also after a reload.
   useEffect(() => {
-    if (openingState === "open") return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [openingState]);
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
 
   useEffect(() => () => audioRef.current?.pause(), []);
 
@@ -57,6 +53,7 @@ export default function InvitationExperience({
     void playMusic();
     window.setTimeout(() => {
       setOpeningState("open");
+      window.scrollTo({ top: 0, behavior: "instant" });
       window.requestAnimationFrame(() => {
         document.getElementById("wedding-content")?.focus({ preventScroll: true });
       });
@@ -108,6 +105,7 @@ export default function InvitationExperience({
           />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(19,35,28,0.62)_0%,rgba(19,35,28,0.42)_42%,rgba(19,35,28,0.04)_60%,rgba(19,35,28,0.45)_100%)]" />
           <FallingPetals />
+          <div className="photo-edge-fade" />
           <div className="invitation-cover__content">
             <p className="font-[family-name:var(--font-outfit)] text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-white/90">
               {copy.opening}

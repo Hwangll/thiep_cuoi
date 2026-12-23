@@ -66,3 +66,21 @@ test("lightbox photos can be swiped on a phone", async ({ page }) => {
   await swipe(200, 180);
   await expect(lightbox.getByText("1/8")).toBeVisible();
 });
+
+test("cover and hero photos reach behind the iPhone toolbars", async ({ page }) => {
+  // iOS 26+ Safari paints a solid strip instead of fixed elements behind its bars.
+  await page.setViewportSize({ width: 430, height: 739 });
+  await page.goto("/");
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+
+  const measure = (selector: string) => page.locator(selector).evaluate((element) => ({
+    position: getComputedStyle(element).position,
+    top: element.getBoundingClientRect().top,
+    bleed: element.getBoundingClientRect().bottom - window.innerHeight,
+  }));
+  expect(await measure(".invitation-cover")).toEqual({ position: "relative", top: 0, bleed: 96 });
+
+  await page.getByRole("button", { name: "Mở thiệp", exact: true }).click();
+  await expect(page.locator("#hero")).toBeVisible();
+  expect(await measure("#hero")).toEqual({ position: "relative", top: 0, bleed: 96 });
+});
